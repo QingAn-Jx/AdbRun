@@ -151,7 +151,7 @@ Item {
                     title: qsTr("终端发送前缀")
                     subtitle: qsTr("识别命令名和两条发送前缀")
                     headerIcon: "code"
-                    headerIconColor: Theme.info
+                    headerIconColor: Theme.violet
                     padding: Theme.space4
                     contentSpacing: 0
 
@@ -426,7 +426,7 @@ Item {
                     title: qsTr("配置迁移")
                     subtitle: qsTr("完整配置备份与恢复")
                     headerIcon: "export"
-                    headerIconColor: Theme.success
+                    headerIconColor: Theme.teal
                     padding: Theme.space4
                     contentSpacing: 0
 
@@ -460,7 +460,7 @@ Item {
                     title: qsTr("应用路径")
                     subtitle: qsTr("配置、日志与用户数据目录")
                     headerIcon: "folder-open"
-                    headerIconColor: Theme.onSurfaceVariantColor
+                    headerIconColor: Theme.info
                     padding: Theme.space4
                     contentSpacing: 0
 
@@ -502,7 +502,7 @@ Item {
                     title: qsTr("软件更新")
                     subtitle: qsTr("检查远端版本清单（需配置 manifest_url）")
                     headerIcon: "download"
-                    headerIconColor: Theme.info
+                    headerIconColor: Theme.success
                     padding: Theme.space4
                     contentSpacing: 0
 
@@ -528,7 +528,7 @@ Item {
                     title: qsTr("关于 ADBRUN")
                     subtitle: qsTr("版本与快捷键")
                     headerIcon: "info"
-                    headerIconColor: Theme.accent
+                    headerIconColor: Theme.rose
                     padding: Theme.space4
                     contentSpacing: Theme.space2
 

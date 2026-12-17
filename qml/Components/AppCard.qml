@@ -3,9 +3,12 @@ import QtQuick.Layouts
 import "../Controls"
 
 /**
- * 抬升表面卡片——软底板，只用 token 颜色。
- * 层级：SoftShadow + 透气环境光（没有装饰细线）。
- * 悬停：只把阴影变柔——不抬起，也不让嵌套再触发一次。
+ * 内容卡片：纸白/深墨底板 + 顶部强调线 + 带色罩的卡片头。
+ * 头部用本卡片的强调色调（headerIconColor）做衬托：
+ *   - 顶部 3px 实色规矩线
+ *   - 头部区域同色浅罩 + 底部 1px 发丝线
+ *   - 图标芯片跟随同一色调
+ * 这样同一页面里每个组件头部有自己的颜色识别，不会整页只剩一种强调色。
  */
 Item {
     id: root
@@ -20,13 +23,10 @@ Item {
     property int elevation: Theme.elevCard
     property int contentSpacing: Theme.space3
     property int padding: Theme.space4
-    /** 为兼容 API 保留；色罩已关闭——只用实心底板。 */
+    /** 为兼容 API 保留。 */
     property bool accentWash: false
     property color washAccent: headerIconColor
-    /**
-     * 安静的悬停反馈（只动阴影）。
-     * 不平移、不漂浮——自带悬停的子项不能把卡片再抬一次。
-     */
+    /** 安静的悬停反馈（只动阴影）。 */
     property bool hoverFloat: true
     property bool hovered: false
     /** 可选的标签式标题操作。默认仍是普通标题。 */
@@ -37,19 +37,23 @@ Item {
     // 外部子项 → contentHost（不能吞掉内部树）
     default property alias content: contentHost.data
 
+    readonly property bool hasHeader: title.length > 0 || subtitle.length > 0
+    readonly property color headerTone: {
+        var c = root.headerIconColor
+        if (c === Theme.onSurfaceVariantColor)
+            return Theme.accent
+        return c
+    }
+
     implicitWidth: 320
-    // childrenRect 让普通 Column/Flow 子项仍可测量，
-    // 即使它们没给 ColumnLayout 一个有用的 implicitHeight。
     implicitHeight: cardCol.implicitHeight + padding * 2
     Layout.fillWidth: true
     Layout.preferredHeight: implicitHeight
 
-    // 显式 data，让 SoftShadow/panel 留在根上，不进 contentHost
     data: [
         SoftShadow {
             source: panel
             level: {
-                // 始终留一点抬升，卡片像浮着，而不是平切出来
                 var base = Math.max(1, root.elevation)
                 if (root.hoverFloat && root.hovered)
                     return base + 1
@@ -60,38 +64,19 @@ Item {
         Rectangle {
             id: panel
             anchors.fill: parent
-            // 圆角略开一点，软卡片更自然
             radius: Theme.shapeMd + 2
             antialiasing: true
             smooth: true
-            // 软底板：浅色纯白；深色略抬起的炭黑，靠 1px 低对比边勾出轮廓
             color: Theme.surfaceContainerLowest
             border.width: 1
             border.color: Theme.cardOutline
 
-            // 卡片材质：顶部极淡受光 + 底部轻微收边，纯色板不再像平面贴纸。
-            // 两段分开画，避免中间出现可见的色阶分界线。
-            Rectangle {
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.top: parent.top
-                height: Math.min(parent.height * 0.42, 72)
-                topLeftRadius: panel.radius
-                topRightRadius: panel.radius
-                antialiasing: true
-                gradient: Gradient {
-                    GradientStop {
-                        position: 0.0
-                        color: Qt.rgba(1, 1, 1, Theme.isDark ? 0.055 : 0.02)
-                    }
-                    GradientStop { position: 1.0; color: Qt.rgba(1, 1, 1, 0) }
-                }
-            }
+            // 卡片底部轻微收边，给纸面一点厚度
             Rectangle {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
-                height: Math.min(parent.height * 0.36, 64)
+                height: Math.min(parent.height * 0.30, 56)
                 bottomLeftRadius: panel.radius
                 bottomRightRadius: panel.radius
                 antialiasing: true
@@ -99,9 +84,55 @@ Item {
                     GradientStop { position: 0.0; color: Qt.rgba(0, 0, 0, 0) }
                     GradientStop {
                         position: 1.0
-                        color: Qt.rgba(0, 0, 0, Theme.isDark ? 0.07 : 0.018)
+                        color: Qt.rgba(0, 0, 0, Theme.isDark ? 0.05 : 0.012)
                     }
                 }
+            }
+
+            // 顶部强调线：整张卡片最先看到的识别色
+            Rectangle {
+                visible: root.hasHeader
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: parent.top
+                height: 3
+                topLeftRadius: panel.radius
+                topRightRadius: panel.radius
+                bottomLeftRadius: 0
+                bottomRightRadius: 0
+                color: root.headerTone
+                opacity: Theme.isDark ? 0.92 : 0.90
+                z: 0.5
+            }
+
+            // 头部色罩：平色浅染，不渐变，不抢正文
+            Rectangle {
+                visible: root.hasHeader
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: parent.top
+                height: root.padding + headerBlock.implicitHeight + root.contentSpacing
+                topLeftRadius: panel.radius
+                topRightRadius: panel.radius
+                bottomLeftRadius: 0
+                bottomRightRadius: 0
+                antialiasing: true
+                color: Qt.rgba(root.headerTone.r, root.headerTone.g, root.headerTone.b,
+                               Theme.isDark ? 0.14 : 0.065)
+                z: 0.2
+            }
+
+            // 头部与正文之间的细规则线
+            Rectangle {
+                visible: root.hasHeader
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: parent.top
+                anchors.topMargin: root.padding + headerBlock.implicitHeight + root.contentSpacing
+                height: 1
+                color: Qt.rgba(root.headerTone.r, root.headerTone.g, root.headerTone.b,
+                               Theme.isDark ? 0.30 : 0.20)
+                z: 0.3
             }
 
             ColumnLayout {
@@ -114,41 +145,35 @@ Item {
                 z: 1
 
                 ColumnLayout {
+                    id: headerBlock
                     Layout.fillWidth: true
-                    Layout.bottomMargin: root.showHeaderDivider ? 0 : Theme.space1
                     spacing: 4
-                    visible: root.title.length > 0 || root.subtitle.length > 0
+                    visible: root.hasHeader
 
                     RowLayout {
                         Layout.fillWidth: true
                         visible: root.title.length > 0
                         spacing: Theme.space3
 
-                        // 软图标芯片——品牌色罩，尺寸可读（不要微小字形）
+                        // 图标芯片：与卡片头同色调，加深一档让它像块徽章
                         Rectangle {
                             visible: root.headerIcon.length > 0 || root.headerIconGlyph.length > 0
-                            Layout.preferredWidth: 32
-                            Layout.preferredHeight: 32
+                            Layout.preferredWidth: 36
+                            Layout.preferredHeight: 36
                             Layout.alignment: Qt.AlignVCenter
-                            radius: Theme.shapeSm
-                            color: {
-                                var a = root.headerIconColor
-                                // 颜色是默认墨色时，芯片优先染 primary
-                                var ink = (a === Theme.onSurfaceVariantColor) ? Theme.primary : a
-                                return Qt.rgba(ink.r, ink.g, ink.b, Theme.isDark ? 0.18 : 0.10)
-                            }
-                            border.width: 0
+                            radius: Theme.shapeSm + 2
+                            color: Qt.rgba(root.headerTone.r, root.headerTone.g, root.headerTone.b,
+                                           Theme.isDark ? 0.24 : 0.16)
+                            border.width: 1
+                            border.color: Qt.rgba(root.headerTone.r, root.headerTone.g, root.headerTone.b,
+                                                  Theme.isDark ? 0.38 : 0.30)
                             antialiasing: true
                             AppIcon {
                                 anchors.centerIn: parent
                                 name: root.headerIcon
                                 glyph: root.headerIconGlyph
-                                size: 18
-                                color: {
-                                    if (root.headerIconColor === Theme.onSurfaceVariantColor)
-                                        return Theme.primary
-                                    return root.headerIconColor
-                                }
+                                size: 19
+                                color: root.headerTone
                             }
                         }
                         Item {
@@ -175,11 +200,11 @@ Item {
                                     text: root.title
                                     color: root.headerInteractive
                                            && (headerButton.hovered || headerButton.activeFocus)
-                                           ? Theme.primary
+                                           ? root.headerTone
                                            : Theme.onSurfaceColor
-                                    font.pixelSize: Theme.fontTitleSmall
+                                    font.pixelSize: Theme.fontTitleSmall + 1
                                     font.weight: Font.DemiBold
-                                    font.letterSpacing: 0.15
+                                    font.letterSpacing: 0.1
                                     Behavior on color {
                                         enabled: Theme.animationEnabled
                                         ColorAnimation { duration: Theme.motionShortMs }
@@ -192,7 +217,7 @@ Item {
                                     anchors.bottom: parent.bottom
                                     height: 1
                                     visible: root.headerInteractive
-                                    color: Theme.primary
+                                    color: root.headerTone
                                     opacity: headerButton.hovered || headerButton.activeFocus ? 0.75 : 0
                                     Behavior on opacity {
                                         enabled: Theme.animationEnabled
@@ -221,16 +246,15 @@ Item {
                         visible: text.length > 0
                         wrapMode: Text.WordWrap
                         color: Theme.onSurfaceVariantColor
-                        font.pixelSize: Theme.fontCaption
-                        lineHeight: 1.45
-                        opacity: 0.90
+                        font.pixelSize: Theme.fontLabel
+                        lineHeight: 1.4
                     }
                     Rectangle {
                         Layout.fillWidth: true
                         Layout.preferredHeight: 1
-                        Layout.topMargin: Theme.space3
+                        Layout.topMargin: Theme.space2
                         visible: root.showHeaderDivider
-                        color: Theme.isDark ? Qt.rgba(1, 1, 1, 0.05) : Qt.rgba(0, 0, 0, 0.04)
+                        color: Qt.rgba(root.headerTone.r, root.headerTone.g, root.headerTone.b, 0.18)
                     }
                 }
 
@@ -241,8 +265,6 @@ Item {
                 }
             }
 
-            // HoverHandler 跟踪整张卡片，不抢走子项的悬停/点击。
-            // 不漂浮、不平移——子项可以有自己的悬停，不会叠两层动效。
             HoverHandler {
                 enabled: root.hoverFloat
                 acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad

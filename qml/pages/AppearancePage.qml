@@ -41,7 +41,7 @@ Item {
             title: qsTr("外观")
             subtitle: qsTr("壳层主题、显示模式与终端配色")
             icon: "theme"
-            iconTone: "amber"
+            iconTone: "violet"
 
             Row {
                 spacing: 6
@@ -140,7 +140,7 @@ Item {
                         title: qsTr("终端配色")
                         subtitle: qsTr("写入本地 settings，下次启动保持")
                         headerIcon: "terminal"
-                        headerIconColor: Theme.info
+                        headerIconColor: Theme.teal
                         ColumnLayout {
                             Layout.fillWidth: true
                             spacing: Theme.space2
