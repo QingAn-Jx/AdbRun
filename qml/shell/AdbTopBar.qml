@@ -58,9 +58,7 @@ Item {
     // 渐变打开时保持透明，画布晕染才能透过外壳。
     Rectangle {
         anchors.fill: parent
-        color: Theme.gradientEnabled
-               ? "transparent"
-               : (Theme.isDark ? Theme.surfaceContainerLow : Theme.windowActiveBackground)
+        color: Theme.isDark ? Theme.surfaceContainerLow : Theme.windowActiveBackground
     }
     Rectangle {
         anchors.left: parent.left
@@ -68,7 +66,6 @@ Item {
         anchors.bottom: parent.bottom
         height: 1
         z: 5
-        visible: !Theme.gradientEnabled
         color: Theme.isDark ? Qt.rgba(1, 1, 1, 0.06) : Qt.rgba(0, 0, 0, 0.05)
     }
 

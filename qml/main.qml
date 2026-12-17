@@ -481,14 +481,9 @@ Window {
         Rectangle {
             anchors.fill: parent
             radius: win.chromeRadius
-            color: Theme.gradientEnabled ? Theme.gradientBgMid : Theme.windowBackground
+            color: Theme.windowBackground
             border.width: 0
             antialiasing: radius > 0
-            z: 0
-        }
-
-        AmbientWash {
-            anchors.fill: parent
             z: 0
         }
 
@@ -511,12 +506,10 @@ Window {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
 
-                // 主体画布垫在当前页下面。渐变光晕开着时保持透明，光球才能透出来。
+                // 主体画布垫在当前页下面。
                 Rectangle {
                     anchors.fill: parent
-                    color: Theme.gradientEnabled
-                           ? "transparent"
-                           : (Theme.isDark ? Theme.windowBackground : Theme.background)
+                    color: Theme.isDark ? Theme.windowBackground : Theme.background
                     z: 0
                 }
 
@@ -540,9 +533,7 @@ Window {
 
                         Rectangle {
                             anchors.fill: parent
-                            color: Theme.gradientEnabled
-                                   ? "transparent"
-                                   : (Theme.isDark ? Theme.windowBackground : Theme.background)
+                            color: Theme.isDark ? Theme.windowBackground : Theme.background
                         }
 
                         RowLayout {
@@ -595,9 +586,7 @@ Window {
 
                                         Rectangle {
                                             anchors.fill: parent
-                                            color: Theme.gradientEnabled
-                                                   ? "transparent"
-                                                   : (Theme.isDark ? Theme.windowBackground : Theme.background)
+                                            color: Theme.isDark ? Theme.windowBackground : Theme.background
                                         }
 
                                         DevicePanel {
@@ -735,9 +724,7 @@ Window {
 
                                         Rectangle {
                                             anchors.fill: parent
-                                            color: Theme.gradientEnabled
-                                                   ? "transparent"
-                                                   : (Theme.isDark ? Theme.windowBackground : Theme.background)
+                                            color: Theme.isDark ? Theme.windowBackground : Theme.background
                                         }
 
                                         QuickCommandPanel {

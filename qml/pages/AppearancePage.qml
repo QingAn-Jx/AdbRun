@@ -8,8 +8,8 @@ Item {
     id: root
 
     readonly property var accentPresets: [
-        "#3B82F6", "#0EA5E9", "#14B8A6", "#8B5CF6",
-        "#EC4899", "#F97316", "#22C55E", "#64748B"
+        "#4F6BED", "#2563EB", "#0891B2", "#0D9488",
+        "#7C3AED", "#E11D48", "#D97706", "#059669"
     ]
 
     function schemeIndexOf(schemeId) {
@@ -44,7 +44,7 @@ Item {
         PageHero {
             Layout.fillWidth: true
             title: qsTr("外观")
-            subtitle: qsTr("壳层主题、渐变背景、强调色与终端配色")
+            subtitle: qsTr("壳层主题、强调色与终端配色")
             icon: "theme"
             iconTone: "primary"
 
@@ -130,18 +130,10 @@ Item {
                             SettingRow {
                                 title: qsTr("动画")
                                 description: qsTr("面板展开与页面过渡")
+                                showDivider: false
                                 AppSwitch {
                                     checked: Theme.animationEnabled
                                     onToggled: function (v) { Theme.setAnimationEnabled(v) }
-                                }
-                            }
-                            SettingRow {
-                                title: qsTr("渐变背景")
-                                description: qsTr("整窗铺一层柔和的品牌色环境光，顶栏底栏一起融入；卡片保持纯色，默认开启")
-                                showDivider: false
-                                AppSwitch {
-                                    checked: Theme.gradientEnabled
-                                    onToggled: function (v) { Theme.setGradientEnabled(v) }
                                 }
                             }
                         }
@@ -150,7 +142,7 @@ Item {
                     AppCard {
                         Layout.fillWidth: true
                         title: qsTr("强调色")
-                        subtitle: qsTr("背景、面板和控件随强调色同步变化；关闭渐变也生效，重启后保持")
+                        subtitle: qsTr("按钮、选中态与焦点等强调元素随颜色变化，重启后保持")
                         headerIcon: "theme"
                         ColumnLayout {
                             Layout.fillWidth: true

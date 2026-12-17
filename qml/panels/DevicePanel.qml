@@ -331,7 +331,7 @@ Item {
                     AppButton {
                         anchors.horizontalCenter: parent.horizontalCenter
                         visible: App && App.adbFound
-                        type: "tonal"
+                        type: "filled"
                         size: "sm"
                         icon: "wifi"
                         text: qsTr("无线连接…")

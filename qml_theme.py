@@ -19,7 +19,6 @@ from PySide6.QtCore import (
 )
 from PySide6.QtGui import QColor, QGuiApplication, QFont
 
-UI_GRADIENT_ENABLED_SETTINGS_KEY = "ui_gradient_enabled"
 UI_ACCENT_SEED_SETTINGS_KEY = "ui_accent_seed"
 
 
@@ -187,81 +186,81 @@ def _derive_from_seed(seed: QColor, is_dark: bool) -> dict[str, str]:
     primary, on_primary = _solid_primary_with_light_label(h, s, v, is_dark=is_dark)
 
     if is_dark:
-        primary_container = _hsv(h, _clamp(s * 0.36), 0.30)
+        primary_container = _hsv(h, _clamp(s * 0.36), 0.32)
         on_primary_container = _ensure_contrast(
             _hsv(h, _clamp(s * 0.16), 0.94), primary_container, 4.5
         )
-        secondary_container = _mix(_hsv(h, 0.010, 0.132), _hsv(h, s, v), 0.22)
+        secondary_container = _mix(QColor("#1F2025"), _hsv(h, s, v), 0.26)
         on_secondary_container = _ensure_contrast(
-            _hsv(h, _clamp(s * 0.12), 0.94), secondary_container, 4.5
+            _hsv(h, _clamp(s * 0.10), 0.94), secondary_container, 4.5
         )
 
-        # 深色石墨阶梯：画布 -> 卡片 -> 容器 -> 内条，靠明度分层，只留极低色相染色
-        bg = _hsv(h, 0.010, 0.070)
-        surf_low = _hsv(h, 0.010, 0.108)
-        surf_lowest = _hsv(h, 0.010, 0.094)
-        surf = _hsv(h, 0.008, 0.118)
-        surf_high = _hsv(h, 0.008, 0.155)
-        surf_highest = _hsv(h, 0.006, 0.190)
-        surf_toolbar = _hsv(h, 0.008, 0.138)
-        terminal_well = _hsv(h, 0.012, 0.086)
-        on_surf = _ensure_contrast(_hsv(h, 0.004, 0.955), bg, 10.0)
-        on_var = _ensure_contrast(_hsv(h, 0.008, 0.70), bg, 4.5)
-        outline = _hsv(h, 0.012, 0.38)
-        outline_var = _hsv(h, 0.010, 0.215)
+        # 深墨石墨中性面：强调色只驱动按钮与选中态，背景保持耐看的墨灰
+        bg = QColor("#0F1012")
+        surf_low = QColor("#151619")
+        surf_lowest = QColor("#1A1B1F")
+        surf = QColor("#1F2025")
+        surf_high = QColor("#27292E")
+        surf_highest = QColor("#303238")
+        surf_toolbar = QColor("#1C1D21")
+        terminal_well = QColor("#121316")
+        on_surf = _ensure_contrast(QColor("#F2F1ED"), bg, 10.0)
+        on_var = _ensure_contrast(QColor("#A9A69F"), bg, 4.5)
+        outline = QColor("#6E6C66")
+        outline_var = QColor("#35363C")
         item_hover = QColor(255, 255, 255, 12)
         item_press = QColor(255, 255, 255, 20)
         item_check = QColor(255, 255, 255, 28)
-        shadow = QColor(0, 0, 0, 80)
+        shadow = QColor(0, 0, 0, 90)
         scrim = QColor(0, 0, 0, 150)
         danger = _hsv(4 / 360, 0.64, 0.90)
         success = _hsv(152 / 360, 0.58, 0.72)
         warning = _hsv(40 / 360, 0.72, 0.84)
         info = _hsv(202 / 360, 0.58, 0.80)
-        window_border = _mix(bg, QColor("#FFFFFF"), 0.16)
+        window_border = QColor("#34353B")
         window = bg
         window_active = bg
-        card_outline = _mix(surf_lowest, QColor("#FFFFFF"), 0.10)
-        sheen_light = QColor(255, 255, 255, 40)
-        sheen_shade = QColor(0, 0, 0, 28)
+        card_outline = QColor("#2D2F35")
+        sheen_light = QColor(255, 255, 255, 36)
+        sheen_shade = QColor(0, 0, 0, 30)
     else:
         primary_container = _hsv(h, _clamp(s * 0.12), 0.96)
         on_primary_container = _ensure_contrast(
             _hsv(h, _clamp(s * 0.52), 0.22), primary_container, 4.5
         )
-        secondary_container = _mix(QColor("#FFFFFF"), _hsv(h, s, v), 0.16)
+        secondary_container = _mix(QColor("#FFFFFF"), _hsv(h, s, v), 0.14)
         on_secondary_container = _ensure_contrast(
             _hsv(h, _clamp(s * 0.42), 0.28), secondary_container, 4.5
         )
 
-        # 浅色纸感阶梯：冷灰画布 -> 半亮外壳 -> 纯白卡片，靠明度 + 轻阴影分层
-        bg = _hsv(h, 0.012, 0.956)
+        # 暖石墨纸感浅色：暖灰画布 + 纯白卡片，比冷灰底更有温度和层次
+        bg = QColor("#F0EFEA")
         surf_lowest = QColor("#FFFFFF")
-        surf_low = _hsv(h, 0.010, 0.984)
-        surf = _hsv(h, 0.014, 0.950)
-        surf_high = _hsv(h, 0.016, 0.930)
-        surf_highest = _hsv(h, 0.018, 0.905)
-        surf_toolbar = _hsv(h, 0.014, 0.966)
-        terminal_well = _hsv(h, 0.006, 0.995)
-        on_surf = _hsv(h, 0.16, 0.105)
-        on_var = _hsv(h, 0.10, 0.43)
-        outline = _hsv(h, 0.04, 0.64)
-        outline_var = _hsv(h, 0.035, 0.885)
+        surf_low = QColor("#F9F8F5")
+        surf = QColor("#E8E6E0")
+        surf_high = QColor("#E2DFD8")
+        surf_highest = QColor("#DAD6CE")
+        surf_toolbar = QColor("#F7F6F2")
+        terminal_well = QColor("#FCFBF9")
+        on_surf = QColor("#1C1B18")
+        on_var = QColor("#615D55")
+        outline = QColor("#969187")
+        outline_var = QColor("#D7D3CA")
         item_hover = QColor(0, 0, 0, 5)
         item_press = QColor(0, 0, 0, 9)
         item_check = QColor(0, 0, 0, 14)
-        shadow = QColor(0, 0, 0, 24)
+        shadow = QColor(0, 0, 0, 26)
         scrim = QColor(0, 0, 0, 52)
         danger = QColor("#C81E1E")
         success = QColor("#0F7A32")
         warning = QColor("#A14A07")
         info = QColor("#0369A1")
-        window_border = _hsv(h, 0.04, 0.86)
+        window_border = QColor("#D5D1C7")
         window = bg
         window_active = bg
-        card_outline = QColor("#E4E7EE")
+        card_outline = QColor("#E3E0D7")
         sheen_light = QColor(255, 255, 255, 54)
-        sheen_shade = QColor(0, 0, 0, 16)
+        sheen_shade = QColor(0, 0, 0, 18)
 
     # 换 seed 后各表面亮度会变，正文/次要文字逐个守住 4.5:1
     for text_surface in (bg, surf_lowest, surf_low, surf, surf_high, surf_highest,
@@ -339,75 +338,9 @@ def _derive_from_seed(seed: QColor, is_dark: bool) -> dict[str, str]:
         "warning": n(warning),
         "info": n(info),
         "navIndicator": n(primary),
-        **_gradient_tokens(h, s, v, primary, bg, is_dark, n),
     }
 
 
-def _gradient_tokens(
-    h: float,
-    s: float,
-    v: float,
-    primary: QColor,
-    bg: QColor,
-    is_dark: bool,
-    n,
-) -> dict[str, str]:
-    """画布环境光：近中性的纸感底色 + 品牌色同族的粉彩柔光。
-
-    渐变只负责把画布从“灰底”变成有空气感的工作台：
-      - 浅色：冷蓝 -> 淡紫的纸面过渡，卡片仍是纯白，前景对比度不受影响
-      - 深色：墨蓝石墨底 + 蓝/靛/青三团低亮度柔光，不出现荧光色块
-      - 色相跟随 seed，切换强调色时整套环境光同步换色
-    """
-    h_cool = h
-    h_violet = (h + 0.07) % 1.0
-    h_sky = (h - 0.08) % 1.0
-
-    if is_dark:
-        orb_a = _hsv(h_cool, min(s * 0.65, 0.55), 0.55)
-        orb_b = _hsv(h_violet, min(s * 0.60, 0.50), 0.46)
-        orb_c = _hsv(h_sky, min(s * 0.55, 0.45), 0.40)
-        g_bg0 = _hsv(h, 0.110, 0.118)
-        g_bg1 = _hsv(h, 0.085, 0.086)
-        g_bg2 = _hsv(h_violet, 0.105, 0.100)
-        g_sf0 = _hsv(h, 0.014, 0.176)
-        g_sf1 = g_sf0
-        g_nv1 = bg
-        g_pr0 = primary
-        g_pr1 = primary
-        g_pr2 = primary
-    else:
-        orb_a = _hsv(h_cool, min(s * 0.50, 0.44), 0.985)
-        orb_b = _hsv(h_violet, min(s * 0.42, 0.36), 0.985)
-        orb_c = _hsv(h_sky, min(s * 0.42, 0.34), 0.995)
-        g_bg0 = _mix(QColor("#FFFFFF"), orb_a, 0.58)
-        g_bg1 = _mix(QColor("#FFFFFF"), _mix(orb_a, orb_c, 0.5), 0.42)
-        g_bg2 = _mix(QColor("#FFFFFF"), orb_b, 0.46)
-        g_sf0 = QColor("#FFFFFF")
-        g_sf1 = QColor("#FFFFFF")
-        g_nv1 = _hsv(h, 0.010, 0.985)
-        g_pr0 = primary
-        g_pr1 = primary
-        g_pr2 = primary
-
-    g_bg_mid_final = g_bg1
-    g_nv0 = _mix(g_bg0, orb_a, 0.14) if is_dark else _mix(QColor("#FFFFFF"), orb_a, 0.20)
-
-    return {
-        "gradientOrbA": n(orb_a),
-        "gradientOrbB": n(orb_b),
-        "gradientOrbC": n(orb_c),
-        "gradientBgStart": n(g_bg0),
-        "gradientBgMid": n(g_bg_mid_final),
-        "gradientBgEnd": n(g_bg2),
-        "gradientSurfaceStart": n(g_sf0),
-        "gradientSurfaceEnd": n(g_sf1),
-        "gradientNavStart": n(g_nv0),
-        "gradientNavEnd": n(g_nv1),
-        "gradientPrimaryStart": n(g_pr0),
-        "gradientPrimaryMid": n(g_pr1),
-        "gradientPrimaryEnd": n(g_pr2),
-    }
 
 
 class Theme(QObject):
@@ -417,7 +350,6 @@ class Theme(QObject):
     modeChanged = Signal()
     isDarkChanged = Signal()
     animationEnabledChanged = Signal()
-    gradientEnabledChanged = Signal()
 
     def __init__(self, parent: QObject | None = None) -> None:
         super().__init__(parent)
@@ -425,8 +357,6 @@ class Theme(QObject):
         # 沉稳的青绿色：透气、清新（welcome-dna 清新），不用 MD3 紫 / Fluent 蓝的套话色
         self._seed = self._load_seed()
         self._animation_enabled = True
-        # 画布上多段柔品牌色罩。卡片保持实心。
-        self._gradient_enabled = self._load_gradient_enabled()
         self._system_dark = False
         self._scheme: dict[str, str] = {}
 
@@ -483,9 +413,6 @@ class Theme(QObject):
     def getAnimationEnabled(self) -> bool:
         return self._animation_enabled
 
-    def getGradientEnabled(self) -> bool:
-        return self._gradient_enabled
-
     def getSeed(self) -> QColor:
         return QColor(self._seed)
 
@@ -526,7 +453,7 @@ class Theme(QObject):
                     return color
         except Exception:
             pass
-        return QColor("#3B82F6")
+        return QColor("#4F6BED")
 
     def _persist_seed(self, hex_color: str) -> None:
         try:
@@ -550,55 +477,17 @@ class Theme(QObject):
         self._animation_enabled = enabled
         self.animationEnabledChanged.emit()
 
-    @Slot(bool)
-    def setGradientEnabled(self, enabled: bool) -> None:
-        """开关环境画布罩色。卡片和外壳保持实心。"""
-        enabled = bool(enabled)
-        if self._gradient_enabled == enabled:
-            return
-        self._gradient_enabled = enabled
-        self._persist_gradient_enabled(enabled)
-        self.gradientEnabledChanged.emit()
-        # 表面在渐变和实心之间重新绑定；同时通知用色的一方
-        self.changed.emit()
-
-    def _load_gradient_enabled(self) -> bool:
-        try:
-            from terminal_app.config.app_config import load_app_section
-
-            settings = load_app_section("settings", {})
-            if isinstance(settings, dict) and UI_GRADIENT_ENABLED_SETTINGS_KEY in settings:
-                return bool(settings.get(UI_GRADIENT_ENABLED_SETTINGS_KEY))
-        except Exception:
-            pass
-        return True
-
-    def _persist_gradient_enabled(self, enabled: bool) -> None:
-        try:
-            from terminal_app.config.app_config import load_app_section, save_app_section
-
-            settings = load_app_section("settings", {})
-            if not isinstance(settings, dict):
-                settings = {}
-            next_value = bool(enabled)
-            if settings.get(UI_GRADIENT_ENABLED_SETTINGS_KEY) == next_value:
-                return
-            settings[UI_GRADIENT_ENABLED_SETTINGS_KEY] = next_value
-            save_app_section("settings", settings)
-        except Exception:
-            pass
-
     # --- 颜色 ---
     def gPrimary(self) -> QColor:
-        return self._c("primary", "#3371D6")
+        return self._c("primary", "#4F6BED")
 
     def gAccent(self) -> QColor:
         """图标 / 指示条 / 选中态用的活性强调色。"""
-        return self._c("accent", "#3B82F6")
+        return self._c("accent", "#4F6BED")
 
     def gOnPrimaryTint(self) -> QColor:
         """淡色底上的强调文字（按钮 text / outlined、链接）。"""
-        return self._c("onPrimaryTint", "#2E66C2")
+        return self._c("onPrimaryTint", "#4455C7")
 
     def gOnPrimary(self) -> QColor:
         return self._c("onPrimary", "#F7FFFE")
@@ -617,14 +506,14 @@ class Theme(QObject):
 
     def gBackground(self) -> QColor:
         # passion8 浅色 --background #fff
-        return self._c("background", "#FFFFFF")
+        return self._c("background", "#F0EFEA")
 
     def gOnBackground(self) -> QColor:
         # passion8 --foreground #0a0a0a 的对应墨色
         return self._c("onBackground", "#0A0A0A")
 
     def gSurface(self) -> QColor:
-        return self._c("surface", "#FFFFFF")
+        return self._c("surface", "#F0EFEA")
 
     def gOnSurface(self) -> QColor:
         return self._c("onSurface", "#0A0A0A")
@@ -637,37 +526,37 @@ class Theme(QObject):
         return self._c("surfaceContainerLowest", "#FFFFFF")
 
     def gSurfaceContainerLow(self) -> QColor:
-        return self._c("surfaceContainerLow", "#FAFAFA")
+        return self._c("surfaceContainerLow", "#F9F8F5")
 
     def gSurfaceContainer(self) -> QColor:
         # passion8 --muted #f5f5f5 的对应槽色
-        return self._c("surfaceContainer", "#F5F5F5")
+        return self._c("surfaceContainer", "#E8E6E0")
 
     def gSurfaceContainerHigh(self) -> QColor:
-        return self._c("surfaceContainerHigh", "#F0F0F0")
+        return self._c("surfaceContainerHigh", "#E2DFD8")
 
     def gSurfaceContainerHighest(self) -> QColor:
-        return self._c("surfaceContainerHighest", "#EBEBEB")
+        return self._c("surfaceContainerHighest", "#DAD6CE")
 
     def gTerminalWell(self) -> QColor:
-        return self._c("terminalWell", "#1A1C1C")
+        return self._c("terminalWell", "#121316")
 
     def gSurfaceToolbar(self) -> QColor:
         # 窗格标题条：深色提亮、浅色压暗，与正文形成台阶。
-        return self._c("surfaceToolbar", "#F7FAF9")
+        return self._c("surfaceToolbar", "#F7F6F2")
 
     def gTerminalWellHex(self) -> str:
         return self.gTerminalWell().name(QColor.NameFormat.HexRgb)
 
     def gOutline(self) -> QColor:
-        return self._c("outline", "#6F7876")
+        return self._c("outline", "#969187")
 
     def gOutlineVariant(self) -> QColor:
-        return self._c("outlineVariant", "#E7EAF0")
+        return self._c("outlineVariant", "#D7D3CA")
 
     def gCardOutline(self) -> QColor:
         """卡片描边：浅色几乎不可见，深色给 1px 低对比高光边。"""
-        return self._c("cardOutline", "#E4E7EE")
+        return self._c("cardOutline", "#E3E0D7")
 
     def gSheenLight(self) -> QColor:
         return self._c("sheenLight", "#36FFFFFF")
@@ -691,10 +580,10 @@ class Theme(QObject):
         return self._c("scrim", "#50000000")
 
     def gWindowBackground(self) -> QColor:
-        return self._c("windowBackground", "#FFFFFF")
+        return self._c("windowBackground", "#F0EFEA")
 
     def gWindowActiveBackground(self) -> QColor:
-        return self._c("windowActiveBackground", "#FFFFFF")
+        return self._c("windowActiveBackground", "#F0EFEA")
 
     def gWindowBorder(self) -> QColor:
         # 不透明的 1px 边板色；窗口和桌面的分隔优先靠 DWM 阴影
@@ -702,7 +591,7 @@ class Theme(QObject):
 
     def gDanger(self) -> QColor:
         # passion8 --destructive 的对应危险色
-        return self._c("danger", "#C4312A")
+        return self._c("danger", "#C81E1E")
 
     def gOnDanger(self) -> QColor:
         """压在 danger 实心底板上的墨色。深色下 danger 是浅红，必须换深红墨，
@@ -711,54 +600,14 @@ class Theme(QObject):
 
     def gSuccess(self) -> QColor:
         # passion8 --success 的对应成功色
-        return self._c("success", "#009767")
+        return self._c("success", "#0F7A32")
 
     def gWarning(self) -> QColor:
         # passion8 --warning 的对应警告色
-        return self._c("warning", "#CD8900")
+        return self._c("warning", "#A14A07")
 
     def gInfo(self) -> QColor:
         return self._c("info", "#0369A1")
-
-    # --- 环境罩色光斑 + 旧渐变色标（gradientEnabled 时用） ---
-    def gGradientOrbA(self) -> QColor:
-        return self._c("gradientOrbA", "#F4FCFD")
-
-    def gGradientOrbB(self) -> QColor:
-        return self._c("gradientOrbB", "#F6FCFC")
-
-    def gGradientOrbC(self) -> QColor:
-        return self._c("gradientOrbC", "#F4FCFB")
-
-    def gGradientBgStart(self) -> QColor:
-        return self._c("gradientBgStart", "#E7F4F4")
-
-    def gGradientBgMid(self) -> QColor:
-        return self._c("gradientBgMid", "#E2F1EF")
-
-    def gGradientBgEnd(self) -> QColor:
-        return self._c("gradientBgEnd", "#DDEFEB")
-
-    def gGradientSurfaceStart(self) -> QColor:
-        return self._c("gradientSurfaceStart", "#FFFFFF")
-
-    def gGradientSurfaceEnd(self) -> QColor:
-        return self._c("gradientSurfaceEnd", "#FFFFFF")
-
-    def gGradientNavStart(self) -> QColor:
-        return self._c("gradientNavStart", "#FFFFFF")
-
-    def gGradientNavEnd(self) -> QColor:
-        return self._c("gradientNavEnd", "#FAFAFA")
-
-    def gGradientPrimaryStart(self) -> QColor:
-        return self._c("gradientPrimaryStart", "#3371D6")
-
-    def gGradientPrimaryMid(self) -> QColor:
-        return self._c("gradientPrimaryMid", "#3371D6")
-
-    def gGradientPrimaryEnd(self) -> QColor:
-        return self._c("gradientPrimaryEnd", "#3371D6")
 
     # --- 布局 / 字号 / 动效（常量，形态语言：柔和 MD3） ---
     def space1(self) -> int:
@@ -884,7 +733,6 @@ class Theme(QObject):
     mode = Property(str, getMode, notify=modeChanged)
     isDark = Property(bool, getIsDark, notify=isDarkChanged)
     animationEnabled = Property(bool, getAnimationEnabled, notify=animationEnabledChanged)
-    gradientEnabled = Property(bool, getGradientEnabled, notify=gradientEnabledChanged)
     seed = Property(QColor, getSeed, notify=changed)
 
     primary = Property(QColor, gPrimary, notify=changed)
@@ -926,20 +774,6 @@ class Theme(QObject):
     success = Property(QColor, gSuccess, notify=changed)
     warning = Property(QColor, gWarning, notify=changed)
     info = Property(QColor, gInfo, notify=changed)
-
-    gradientOrbA = Property(QColor, gGradientOrbA, notify=changed)
-    gradientOrbB = Property(QColor, gGradientOrbB, notify=changed)
-    gradientOrbC = Property(QColor, gGradientOrbC, notify=changed)
-    gradientBgStart = Property(QColor, gGradientBgStart, notify=changed)
-    gradientBgMid = Property(QColor, gGradientBgMid, notify=changed)
-    gradientBgEnd = Property(QColor, gGradientBgEnd, notify=changed)
-    gradientSurfaceStart = Property(QColor, gGradientSurfaceStart, notify=changed)
-    gradientSurfaceEnd = Property(QColor, gGradientSurfaceEnd, notify=changed)
-    gradientNavStart = Property(QColor, gGradientNavStart, notify=changed)
-    gradientNavEnd = Property(QColor, gGradientNavEnd, notify=changed)
-    gradientPrimaryStart = Property(QColor, gGradientPrimaryStart, notify=changed)
-    gradientPrimaryMid = Property(QColor, gGradientPrimaryMid, notify=changed)
-    gradientPrimaryEnd = Property(QColor, gGradientPrimaryEnd, notify=changed)
 
     space1 = Property(int, space1, constant=True)
     space2 = Property(int, space2, constant=True)

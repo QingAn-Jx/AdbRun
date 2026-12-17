@@ -10,9 +10,7 @@ import "../Controls"
 Rectangle {
     id: root
     height: 28
-    color: Theme.gradientEnabled
-           ? "transparent"
-           : (Theme.isDark ? Theme.surfaceContainerLow : Theme.windowActiveBackground)
+    color: Theme.isDark ? Theme.surfaceContainerLow : Theme.windowActiveBackground
 
     property string commandText: "—"
     property string stateText: "就绪"
@@ -49,7 +47,6 @@ Rectangle {
         anchors.right: parent.right
         anchors.top: parent.top
         height: 1
-        visible: !Theme.gradientEnabled
         color: Theme.isDark ? Qt.rgba(1, 1, 1, 0.05) : Qt.rgba(0, 0, 0, 0.04)
     }
 

@@ -31,8 +31,7 @@ Item {
     Layout.preferredHeight: implicitHeight
     Layout.minimumHeight: 56
 
-    // 左侧品牌色柔光向右侧淡出，给内容一个清晰的起点。
-    // 页头贴着 PageShell 圆角底板：上方两角必须与底板同半径，
+    // 纯色页头底板：贴着 PageShell 圆角，上方两角必须与底板同半径，
     // 否则矩形底会从圆角外露出一小块尖角。
     Rectangle {
         anchors.fill: parent
@@ -41,20 +40,9 @@ Item {
         bottomLeftRadius: 0
         bottomRightRadius: 0
         antialiasing: true
-        gradient: Gradient {
-            orientation: Gradient.Horizontal
-            GradientStop {
-                position: 0.0
-                color: Qt.rgba(root.accent.r, root.accent.g, root.accent.b,
-                               Theme.isDark ? 0.11 : 0.07)
-            }
-            GradientStop {
-                position: 0.55
-                color: Qt.rgba(root.accent.r, root.accent.g, root.accent.b,
-                               Theme.isDark ? 0.028 : 0.015)
-            }
-            GradientStop { position: 1.0; color: "transparent" }
-        }
+        color: Theme.isDark
+               ? Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.10)
+               : Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.055)
     }
 
     RowLayout {
@@ -74,21 +62,11 @@ Item {
             Layout.preferredHeight: 34
             Layout.alignment: Qt.AlignVCenter
             radius: Theme.shapeSm + 2
-            gradient: Gradient {
-                GradientStop {
-                    position: 0.0
-                    color: Qt.rgba(root.accent.r, root.accent.g, root.accent.b,
-                                   Theme.isDark ? 0.26 : 0.19)
-                }
-                GradientStop {
-                    position: 1.0
-                    color: Qt.rgba(Theme.primary.r, Theme.primary.g, Theme.primary.b,
-                                   Theme.isDark ? 0.15 : 0.09)
-                }
-            }
+            color: Qt.rgba(root.accent.r, root.accent.g, root.accent.b,
+                           Theme.isDark ? 0.22 : 0.14)
             border.width: 1
             border.color: Qt.rgba(root.accent.r, root.accent.g, root.accent.b,
-                                  Theme.isDark ? 0.34 : 0.22)
+                                  Theme.isDark ? 0.32 : 0.22)
 
             AppIcon {
                 anchors.centerIn: parent
