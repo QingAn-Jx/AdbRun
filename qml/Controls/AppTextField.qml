@@ -41,7 +41,7 @@ Item {
     }
 
     readonly property bool fieldFocused: field.activeFocus
-    readonly property color accent: error ? Theme.danger : Theme.primary
+    readonly property color accent: error ? Theme.danger : Theme.accent
     readonly property int plateHeight: compact ? Theme.controlHeightSm : Theme.controlHeightMd
     readonly property bool showAccent: field.activeFocus || error
 

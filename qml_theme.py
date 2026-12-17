@@ -177,129 +177,102 @@ def _solid_primary_with_light_label(
 
 
 def _derive_from_seed(seed: QColor, is_dark: bool) -> dict[str, str]:
-    """seed 推导整套语义色板。
+    """固定配色方案：Swiss Data Editorial（暖纸 + 墨黑 + 朱红 + 赭金 + 钴蓝）。
 
-    表面阶梯保持低彩度中性色（避免整窗染成同一色），强调色保留 seed 的活性；
-    primary 给白字实心按钮，accent 给图标 / 指示条 / 选中态，两者分工。
+    参考 frontend-prompt-design-v2 / swiss-data-editorial：
+      - 暖纸底、纸白卡、近黑墨；层次靠底色差 + 1px 规则线
+      - 朱红只承载核心动作 / 选中 / 焦点，面积小但醒目
+      - 主按钮用墨黑（深色下反转为暖白），危险操作用暗朱红
+      - 蓝 / 赭金 / 绿只做信息类别与状态辅助色
     """
-    h, s, v = _normalize_seed(seed)
-    primary, on_primary = _solid_primary_with_light_label(h, s, v, is_dark=is_dark)
+    del seed  # 固定设计方向，不再让一个 seed 把整窗染成同一种颜色
 
     if is_dark:
-        primary_container = _hsv(h, _clamp(s * 0.36), 0.32)
-        on_primary_container = _ensure_contrast(
-            _hsv(h, _clamp(s * 0.16), 0.94), primary_container, 4.5
-        )
-        secondary_container = _mix(QColor("#1F2025"), _hsv(h, s, v), 0.26)
-        on_secondary_container = _ensure_contrast(
-            _hsv(h, _clamp(s * 0.10), 0.94), secondary_container, 4.5
-        )
+        primary = QColor("#F1EDE4")
+        on_primary = QColor("#121211")
+        primary_container = QColor("#2A2D29")
+        on_primary_container = QColor("#F1EDE4")
+        on_primary_tint = QColor("#E6E0D4")
+        accent = QColor("#EF5A45")
+        secondary_container = QColor("#202421")
+        on_secondary_container = QColor("#C4C0B6")
 
-        # 深海墨蓝：画布、外壳、卡片、浮层拉开四档冷蓝明度
-        bg = QColor("#0A0F1A")
-        surf_low = QColor("#101827")
-        surf_lowest = QColor("#151D2C")
-        surf = QColor("#1B2434")
-        surf_high = QColor("#232E42")
-        surf_highest = QColor("#2C3A52")
-        surf_toolbar = QColor("#121B2A")
-        terminal_well = QColor("#0D1420")
-        on_surf = _ensure_contrast(QColor("#E8EDF5"), bg, 10.0)
-        on_var = _ensure_contrast(QColor("#9BA8BC"), bg, 4.5)
-        outline = QColor("#66748B")
-        outline_var = QColor("#2A374B")
+        bg = QColor("#111312")
+        surf_low = QColor("#151816")
+        surf_lowest = QColor("#191C1A")
+        surf = QColor("#202421")
+        surf_high = QColor("#282B28")
+        surf_highest = QColor("#323632")
+        surf_toolbar = QColor("#151816")
+        terminal_well = QColor("#0D0F0E")
+        on_surf = _ensure_contrast(QColor("#F1EDE4"), bg, 10.0)
+        on_var = _ensure_contrast(QColor("#9A958A"), bg, 4.5)
+        outline = QColor("#5D615B")
+        outline_var = QColor("#30342F")
+        card_outline = QColor("#2E322E")
+        hero_surface = QColor("#171A18")
+
         item_hover = QColor(255, 255, 255, 12)
         item_press = QColor(255, 255, 255, 20)
         item_check = QColor(255, 255, 255, 28)
-        shadow = QColor(0, 0, 0, 90)
+        shadow = QColor(0, 0, 0, 100)
         scrim = QColor(0, 0, 0, 150)
-        danger = _hsv(4 / 360, 0.64, 0.90)
-        success = _hsv(152 / 360, 0.58, 0.72)
-        warning = _hsv(40 / 360, 0.72, 0.84)
-        info = _hsv(202 / 360, 0.58, 0.80)
-        window_border = QColor("#2A374D")
-        window = bg
-        window_active = bg
-        card_outline = QColor("#273449")
-        sheen_light = QColor(255, 255, 255, 34)
+        danger = QColor("#FF8A75")
+        on_danger = QColor("#121211")
+        success = QColor("#5FD19A")
+        warning = QColor("#E0A33A")
+        info = QColor("#7EA2FF")
+        window_border = QColor("#2A2E2A")
+        sheen_light = QColor(255, 255, 255, 26)
         sheen_shade = QColor(0, 0, 0, 34)
-        hero_surface = QColor("#1E2B43")
-        violet = QColor("#A78BFA")
-        teal = QColor("#2DD4BF")
-        rose = QColor("#FB7185")
     else:
-        primary_container = _hsv(h, _clamp(s * 0.12), 0.96)
-        on_primary_container = _ensure_contrast(
-            _hsv(h, _clamp(s * 0.52), 0.22), primary_container, 4.5
-        )
-        secondary_container = _mix(QColor("#FFFFFF"), _hsv(h, s, v), 0.14)
-        on_secondary_container = _ensure_contrast(
-            _hsv(h, _clamp(s * 0.42), 0.28), secondary_container, 4.5
-        )
+        primary = QColor("#1E1C18")
+        on_primary = QColor("#FFFDF8")
+        primary_container = QColor("#E9E5DB")
+        on_primary_container = QColor("#121211")
+        on_primary_tint = QColor("#3D3A34")
+        accent = QColor("#C93325")
+        secondary_container = QColor("#E9E5DB")
+        on_secondary_container = QColor("#3D3A34")
 
-        # 雾蓝纸感：明显偏冷的浅蓝灰画布 + 纯白卡片，和默认靛蓝主色成一套
-        bg = QColor("#E9EDF5")
-        surf_lowest = QColor("#FFFFFF")
-        surf_low = QColor("#F5F7FB")
-        surf = QColor("#DFE5EF")
-        surf_high = QColor("#D3DBE8")
-        surf_highest = QColor("#C7D1E1")
-        surf_toolbar = QColor("#EEF2F8")
-        terminal_well = QColor("#FBFCFE")
-        on_surf = QColor("#111827")
-        on_var = QColor("#566175")
-        outline = QColor("#94A0B4")
-        outline_var = QColor("#CBD5E3")
+        bg = QColor("#F2F0EA")
+        surf_low = QColor("#F8F6F0")
+        surf_lowest = QColor("#FFFDF8")
+        surf = QColor("#E9E5DB")
+        surf_high = QColor("#E1DCD0")
+        surf_highest = QColor("#D8D2C4")
+        surf_toolbar = QColor("#F4F1EA")
+        terminal_well = QColor("#FFFDF8")
+        on_surf = QColor("#121211")
+        on_var = _ensure_contrast(QColor("#6E685E"), bg, 4.5)
+        outline = QColor("#B9B2A5")
+        outline_var = QColor("#D9D3C7")
+        card_outline = QColor("#D9D3C7")
+        hero_surface = QColor("#E9E5DB")
+
         item_hover = QColor(0, 0, 0, 5)
         item_press = QColor(0, 0, 0, 9)
         item_check = QColor(0, 0, 0, 14)
-        shadow = QColor(0, 0, 0, 26)
-        scrim = QColor(0, 0, 0, 52)
-        danger = QColor("#C81E1E")
-        success = QColor("#0F7A32")
-        warning = QColor("#A14A07")
-        info = QColor("#0369A1")
-        window_border = QColor("#C9D3E2")
-        window = bg
-        window_active = bg
-        card_outline = QColor("#DCE4EF")
-        sheen_light = QColor(255, 255, 255, 54)
-        sheen_shade = QColor(0, 0, 0, 16)
-        hero_surface = QColor("#E2E9F5")
-        violet = QColor("#6D4AE0")
-        teal = QColor("#0B7A70")
-        rose = QColor("#C2254D")
+        shadow = QColor(0, 0, 0, 22)
+        scrim = QColor(0, 0, 0, 64)
+        danger = QColor("#B3261A")
+        on_danger = QColor("#FFFAF4")
+        success = QColor("#1F6B45")
+        warning = QColor("#8F5C07")
+        info = QColor("#1F4ED8")
+        window_border = QColor("#D9D3C7")
+        sheen_light = QColor(255, 255, 255, 38)
+        sheen_shade = QColor(0, 0, 0, 22)
 
-    # 换 seed 后各表面亮度会变，正文/次要文字逐个守住 4.5:1
     for text_surface in (bg, surf_lowest, surf_low, surf, surf_high, surf_highest,
                          surf_toolbar, terminal_well):
         on_surf = _ensure_contrast(on_surf, text_surface, 4.5)
         on_var = _ensure_contrast(on_var, text_surface, 4.5)
 
-    # 图标 / 指示条 / 链接用的活性强调色：比实心 primary 更鲜，和 success 绿拉开色相
-    if is_dark:
-        accent = _hsv(h, _clamp(s * 0.70), 0.88)
-        accent = _ensure_contrast(accent, surf_lowest, 4.5)
-    else:
-        accent = _hsv(h, min(0.95, s * 1.05), min(v, 0.92))
-        # 浅色下过亮的天青/青绿会掉到 3:1 以下，保住图标和指示条的可见度
-        accent = _ensure_contrast(accent, surf_lowest, 3.2)
-
-    if _rel_luminance(on_primary) < 0.5 and _contrast_ratio(QColor("#FFFFFF"), primary) >= 3.0:
-        on_primary = _hsv(h, 0.04, 0.99)
-    on_primary = _ensure_contrast(on_primary, primary, 3.5)
-
-    if is_dark:
-        on_danger = _hsv(danger.getHsvF()[0], 0.62, 0.24)
-    else:
-        on_danger = QColor("#FFFFFF")
-
-    # 淡色底上的强调文字（outlined / text 按钮、链接），保证落在卡片上 >= 4.5:1
-    if is_dark:
-        on_primary_tint = _ensure_contrast(accent, surf_lowest, 4.5)
-    else:
-        wash = _mix(surf_lowest, primary, 0.12)
-        on_primary_tint = _ensure_contrast(primary, wash, 4.5)
+    # 辅助色仅用于卡片图标 / 数据标记，保持角色稳定
+    violet = QColor("#6B4FBB") if not is_dark else QColor("#B9A2F2")
+    teal = QColor("#1F7A6B") if not is_dark else QColor("#58C9B4")
+    rose = QColor("#B3264D") if not is_dark else QColor("#F28BA8")
 
     def n(c: QColor) -> str:
         if c.alpha() < 255:
@@ -330,6 +303,7 @@ def _derive_from_seed(seed: QColor, is_dark: bool) -> dict[str, str]:
         "outline": n(outline),
         "outlineVariant": n(outline_var),
         "cardOutline": n(card_outline),
+        "heroSurface": n(hero_surface),
         "itemHover": n(item_hover),
         "itemPress": n(item_press),
         "itemCheck": n(item_check),
@@ -337,8 +311,8 @@ def _derive_from_seed(seed: QColor, is_dark: bool) -> dict[str, str]:
         "scrim": n(scrim),
         "sheenLight": n(sheen_light),
         "sheenShade": n(sheen_shade),
-        "windowBackground": n(window),
-        "windowActiveBackground": n(window_active),
+        "windowBackground": n(bg),
+        "windowActiveBackground": n(bg),
         "windowBorder": n(window_border),
         "danger": n(danger),
         "onDanger": n(on_danger),
@@ -348,11 +322,8 @@ def _derive_from_seed(seed: QColor, is_dark: bool) -> dict[str, str]:
         "violet": n(violet),
         "teal": n(teal),
         "rose": n(rose),
-        "heroSurface": n(hero_surface),
-        "navIndicator": n(primary),
+        "navIndicator": n(accent),
     }
-
-
 
 
 class Theme(QObject):

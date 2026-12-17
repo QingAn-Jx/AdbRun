@@ -25,7 +25,7 @@ Item {
     property string type: "filled"
     property string text: ""
     // 工具栏可选择中性前景；默认绑定淡色底上的强调文字 token。
-    property color textColor: Theme.onPrimaryTintColor
+    property color textColor: Theme.accent
     /** sm | md | lg——桌面工具 / 默认 / 对话框主按钮 */
     property string size: "md"
     property string icon: ""
@@ -227,7 +227,7 @@ Item {
         if (type === "text")
             return textColor
         if (type === "elevated" || type === "outlined")
-            return Theme.onPrimaryTintColor
+            return Theme.onSurfaceColor
         if (type === "danger-outlined")
             return Theme.danger
         if (type === "danger")

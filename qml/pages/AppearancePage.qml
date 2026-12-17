@@ -7,11 +7,6 @@ import "../Components"
 Item {
     id: root
 
-    readonly property var accentPresets: [
-        "#4F46E5", "#2563EB", "#0891B2", "#0D9488",
-        "#7C3AED", "#E11D48", "#D97706", "#059669"
-    ]
-
     function schemeIndexOf(schemeId) {
         if (!App || !App.terminalSchemeLabels)
             return 0
@@ -44,9 +39,9 @@ Item {
         PageHero {
             Layout.fillWidth: true
             title: qsTr("外观")
-            subtitle: qsTr("壳层主题、强调色与终端配色")
+            subtitle: qsTr("壳层主题、显示模式与终端配色")
             icon: "theme"
-            iconTone: "violet"
+            iconTone: "amber"
 
             Row {
                 spacing: 6
@@ -142,107 +137,10 @@ Item {
 
                     AppCard {
                         Layout.fillWidth: true
-                        title: qsTr("强调色")
-                        subtitle: qsTr("按钮、选中态与焦点等强调元素随颜色变化，重启后保持")
-                        headerIcon: "theme"
-                        headerIconColor: Theme.warning
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            spacing: Theme.space3
-
-                            Flow {
-                                Layout.fillWidth: true
-                                Layout.leftMargin: 4
-                                spacing: 6
-                                Repeater {
-                                    model: root.accentPresets
-                                    delegate: Item {
-                                        id: swatch
-                                        required property string modelData
-                                        readonly property bool selected: Theme.seed
-                                            && Theme.seed.toString().toLowerCase().indexOf(modelData.toLowerCase().slice(1)) >= 0
-                                        width: 36
-                                        height: 36
-                                        scale: swMa.containsMouse ? 1.08 : 1
-                                        Behavior on scale {
-                                            enabled: Theme.animationEnabled
-                                            NumberAnimation { duration: 120; easing.type: Easing.OutCubic }
-                                        }
-                                        // 选中环：与色点留 2px 间隙，不把任意色点和边框糊在一起
-                                        Rectangle {
-                                            anchors.fill: parent
-                                            radius: width / 2
-                                            color: "transparent"
-                                            border.width: swatch.selected ? 2 : (swMa.containsMouse ? 1 : 0)
-                                            border.color: swatch.selected ? Theme.accent : Theme.outline
-                                            antialiasing: true
-                                            Behavior on border.color {
-                                                enabled: Theme.animationEnabled
-                                                ColorAnimation { duration: Theme.motionShortMs }
-                                            }
-                                        }
-                                        Rectangle {
-                                            anchors.centerIn: parent
-                                            width: 24
-                                            height: 24
-                                            radius: 12
-                                            color: swatch.modelData
-                                            border.width: 1
-                                            border.color: Theme.isDark
-                                                          ? Qt.rgba(1, 1, 1, 0.22)
-                                                          : Qt.rgba(0, 0, 0, 0.12)
-                                            antialiasing: true
-                                            AppIcon {
-                                                visible: swatch.selected
-                                                anchors.centerIn: parent
-                                                name: "check"
-                                                size: 13
-                                                color: {
-                                                    var c = swatch.modelData
-                                                    var r = parseInt(c.substr(1, 2), 16) / 255
-                                                    var g = parseInt(c.substr(3, 2), 16) / 255
-                                                    var b = parseInt(c.substr(5, 2), 16) / 255
-                                                    return (r * 0.299 + g * 0.587 + b * 0.114) > 0.62
-                                                           ? "#10233F" : "#FFFFFF"
-                                                }
-                                            }
-                                        }
-                                        MouseArea {
-                                            id: swMa
-                                            anchors.fill: parent
-                                            hoverEnabled: true
-                                            cursorShape: Qt.PointingHandCursor
-                                            onClicked: Theme.setSeedHex(swatch.modelData)
-                                        }
-                                    }
-                                }
-                                AppColorSwatch {
-                                    size: 28
-                                    color: Theme.seed
-                                    onColorPicked: function (hex) {
-                                        if (Theme && Theme.setSeedHex)
-                                            Theme.setSeedHex(hex)
-                                    }
-                                }
-                            }
-
-                            Text {
-                                Layout.fillWidth: true
-                                Layout.leftMargin: 4
-                                wrapMode: Text.WordWrap
-                                text: qsTr("当前 seed：") + (Theme.seed ? Theme.seed.toString() : "—")
-                                color: Theme.onSurfaceVariantColor
-                                font.pixelSize: Theme.fontCaption
-                            }
-                        }
-                    }
-
-                    AppCard {
-                        Layout.fillWidth: true
                         title: qsTr("终端配色")
                         subtitle: qsTr("写入本地 settings，下次启动保持")
                         headerIcon: "terminal"
-                        headerIconColor: Theme.teal
+                        headerIconColor: Theme.info
                         ColumnLayout {
                             Layout.fillWidth: true
                             spacing: Theme.space2

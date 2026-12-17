@@ -36,12 +36,12 @@ Item {
         radius: root.radius + root.pad
         antialiasing: true
         color: Qt.rgba(
-            Theme.primary.r, Theme.primary.g, Theme.primary.b,
+            Theme.accent.r, Theme.accent.g, Theme.accent.b,
             Theme.isDark ? 0.14 : 0.08
         )
         border.width: root.showRing ? 1 : 0
         border.color: Qt.rgba(
-            Theme.primary.r, Theme.primary.g, Theme.primary.b,
+            Theme.accent.r, Theme.accent.g, Theme.accent.b,
             Theme.isDark ? 0.40 : 0.28
         )
     }

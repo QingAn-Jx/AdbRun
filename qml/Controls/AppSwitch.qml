@@ -50,7 +50,7 @@ Item {
                 color: {
                     if (!control.enabled)
                         return Qt.rgba(Theme.onSurfaceColor.r, Theme.onSurfaceColor.g, Theme.onSurfaceColor.b, 0.12)
-                    return control.checked ? Theme.primary : Theme.surfaceContainerHighest
+                    return control.checked ? Theme.accent : Theme.surfaceContainerHighest
                 }
                 border.width: control.checked && control.enabled ? 0 : 1
                 border.color: Theme.isDark ? Theme.cardOutline : Theme.outlineVariant
@@ -80,7 +80,7 @@ Item {
                 antialiasing: true
                 anchors.verticalCenter: track.verticalCenter
                 x: thumb.x + thumb.width / 2 - width / 2
-                color: control.checked ? Theme.primary : Theme.onSurfaceColor
+                color: control.checked ? Theme.accent : Theme.onSurfaceColor
                 opacity: {
                     if (!control.enabled || !ma.containsMouse)
                         return 0
