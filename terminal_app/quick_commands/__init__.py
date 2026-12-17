@@ -1,0 +1,15 @@
+"""快捷指令常量。界面在 QML，存取在 backend.quick_command_store。"""
+
+from .constants import (
+    BUILTIN_PARAMETER_NAMES,
+    HISTORY_COMMAND_MAX_ITEMS,
+    PARAM_PLACEHOLDER_RE,
+    QUICK_COMMAND_COLUMN_WIDTHS_SETTINGS_KEY,
+)
+
+__all__ = [
+    "BUILTIN_PARAMETER_NAMES",
+    "HISTORY_COMMAND_MAX_ITEMS",
+    "PARAM_PLACEHOLDER_RE",
+    "QUICK_COMMAND_COLUMN_WIDTHS_SETTINGS_KEY",
+]

@@ -1,0 +1,83 @@
+# 项目级主配置。
+# 如果把这套脚本迁移到其他仓库，优先修改这一段。
+[project]
+# 打包优先使用的 Python 解释器。
+# 如果希望脚本直接使用当前解释器，可以留空。
+python_exe = ".venv/Scripts/python.exe"
+
+# PyInstaller 的 spec 文件路径。
+spec_file = "adbrun.spec"
+
+# 可选的 Inno Setup 脚本。
+# 如果项目不需要安装包、只想生成 dist 目录，这里可以留空。
+installer_script = "adbrun-installer.iss"
+
+# PyInstaller COLLECT 阶段输出的目录。
+dist_dir = "dist/ADBRUN"
+
+# 主程序路径，供 --verify-startup 使用。
+exe_path = "dist/ADBRUN/ADBRUN.exe"
+
+# 最终安装包路径，只用于打包结束后的摘要输出。
+# {name}/{version} 来自下方 [metadata] 指向的应用元数据。
+installer_output = "installer-dist/{name}-{version}-Setup.exe"
+
+# 干净打包前需要删除的目录。
+clean_paths = ["build", "dist", "installer-dist"]
+
+# 用于扫描 Qt 模块导入情况的源码根目录。
+# 必须包含 QML 入口，否则裁剪规则会删掉 QtQuick/QtQml 运行库。
+source_paths = ["run_qml.py", "qml_theme.py", "backend", "terminal_app"]
+
+# 可选：直接在配置里写应用名和版本号。
+# 如果不想在这里重复维护，可以留空并交给 [metadata] 从项目代码中读取。
+[app]
+name = "ADBRUN"
+# 版本不在这里重复填写，统一读取 terminal_app.app_meta.APP_VERSION。
+
+# 可选：从项目源码中的某个模块读取应用名和版本号。
+# 当项目本身已经有统一元数据定义时，这样可以避免重复维护。
+[metadata]
+module = "terminal_app.app_meta"
+name_attr = "APP_NAME"
+version_attr = "APP_VERSION"
+
+# Qt 运行库瘦身是可选功能。
+# 如果项目不是 Qt 项目，可以把 binding/runtime_root 留空，脚本就不会做 Qt 裁剪。
+[qt]
+binding = "PySide6"
+runtime_root = "_internal/PySide6"
+translations_dir = "_internal/PySide6/translations"
+keep_languages = ["en", "zh_CN"]
+keep_virtual_keyboard = false
+
+# 每条裁剪规则都表达两件事：
+# - markers：如果源码里导入了这些 Qt 模块，就保留对应运行库
+# - targets：如果没导入，就可以删除这些文件或目录
+[[qt.trim_rules]]
+name = "QtPdf"
+markers = ["QtPdf"]
+targets = [
+  "Qt6Pdf.dll",
+  "plugins/imageformats/qpdf.dll",
+]
+
+[[qt.trim_rules]]
+name = "QtQuickQml"
+markers = ["QtQuick", "QtQml", "QtQmlModels", "QtQmlWorkerScript"]
+targets = [
+  "Qt6Quick.dll",
+  "Qt6Qml.dll",
+  "Qt6QmlMeta.dll",
+  "Qt6QmlModels.dll",
+  "Qt6QmlWorkerScript.dll",
+  "qml",
+]
+
+[[qt.trim_rules]]
+name = "VirtualKeyboard"
+markers = ["QtVirtualKeyboard"]
+targets = [
+  "Qt6VirtualKeyboard.dll",
+  "plugins/platforminputcontexts/qtvirtualkeyboardplugin.dll",
+]

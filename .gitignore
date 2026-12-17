@@ -1,0 +1,13 @@
+.venv/
+.adbrun-dev/
+logs/
+__pycache__/
+*.py[cod]
+
+.idea/
+.vscode/
+
+*.log
+build/
+dist/
+installer-dist/

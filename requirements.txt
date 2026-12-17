@@ -1,0 +1,8 @@
+# Runtime dependencies
+PySide6==6.11.0
+pywinpty==3.0.3
+PyYAML==6.0.2
+
+# Build and installer pipeline
+pyinstaller==6.19.0
+pyinstaller-hooks-contrib==2026.4
