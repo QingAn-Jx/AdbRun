@@ -31,9 +31,16 @@ Item {
     Layout.preferredHeight: implicitHeight
     Layout.minimumHeight: 56
 
-    // 左侧品牌色柔光向右侧淡出，给内容一个清晰的起点
+    // 左侧品牌色柔光向右侧淡出，给内容一个清晰的起点。
+    // 页头贴着 PageShell 圆角底板：上方两角必须与底板同半径，
+    // 否则矩形底会从圆角外露出一小块尖角。
     Rectangle {
         anchors.fill: parent
+        topLeftRadius: Theme.shapeMd + 2
+        topRightRadius: Theme.shapeMd + 2
+        bottomLeftRadius: 0
+        bottomRightRadius: 0
+        antialiasing: true
         gradient: Gradient {
             orientation: Gradient.Horizontal
             GradientStop {
