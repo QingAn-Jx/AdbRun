@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 APP_NAME = "ADBRUN"
-APP_VERSION = "1.5.3"
+APP_VERSION = "1.0.0"
 
 
 def app_install_root_path() -> Path:

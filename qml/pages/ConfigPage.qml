@@ -538,6 +538,7 @@ Item {
 
                         RowLayout {
                             Layout.fillWidth: true
+                            Layout.topMargin: Theme.space2
                             spacing: 10
                             Text {
                                 text: (App ? App.appName : "ADBRUN") + "  v" + (App ? App.appVersion : "")
