@@ -8,7 +8,7 @@ Item {
     id: root
 
     readonly property var accentPresets: [
-        "#4F6BED", "#2563EB", "#0891B2", "#0D9488",
+        "#4F46E5", "#2563EB", "#0891B2", "#0D9488",
         "#7C3AED", "#E11D48", "#D97706", "#059669"
     ]
 
