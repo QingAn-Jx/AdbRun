@@ -8,8 +8,8 @@ Item {
     id: root
 
     readonly property var accentPresets: [
-        "#0E9F90", "#0D9488", "#0891B2", "#2563EB",
-        "#7C3AED", "#DB2777", "#EA580C", "#16A34A"
+        "#3B82F6", "#0EA5E9", "#14B8A6", "#8B5CF6",
+        "#EC4899", "#F97316", "#22C55E", "#64748B"
     ]
 
     function schemeIndexOf(schemeId) {
@@ -156,35 +156,74 @@ Item {
                             Layout.fillWidth: true
                             spacing: Theme.space3
 
-                            Row {
-                                spacing: 10
+                            Flow {
+                                Layout.fillWidth: true
                                 Layout.leftMargin: 4
+                                spacing: 6
                                 Repeater {
                                     model: root.accentPresets
-                                    delegate: Rectangle {
+                                    delegate: Item {
+                                        id: swatch
                                         required property string modelData
-                                        width: 28
-                                        height: 28
-                                        radius: 14
-                                        color: modelData
-                                        border.width: Theme.seed && Theme.seed.toString().toLowerCase().indexOf(modelData.toLowerCase().slice(1)) >= 0 ? 2 : 0
-                                        border.color: Theme.onSurfaceColor
+                                        readonly property bool selected: Theme.seed
+                                            && Theme.seed.toString().toLowerCase().indexOf(modelData.toLowerCase().slice(1)) >= 0
+                                        width: 36
+                                        height: 36
                                         scale: swMa.containsMouse ? 1.08 : 1
                                         Behavior on scale {
                                             enabled: Theme.animationEnabled
-                                            NumberAnimation { duration: 120 }
+                                            NumberAnimation { duration: 120; easing.type: Easing.OutCubic }
+                                        }
+                                        // 选中环：与色点留 2px 间隙，不把任意色点和边框糊在一起
+                                        Rectangle {
+                                            anchors.fill: parent
+                                            radius: width / 2
+                                            color: "transparent"
+                                            border.width: swatch.selected ? 2 : (swMa.containsMouse ? 1 : 0)
+                                            border.color: swatch.selected ? Theme.accent : Theme.outline
+                                            antialiasing: true
+                                            Behavior on border.color {
+                                                enabled: Theme.animationEnabled
+                                                ColorAnimation { duration: Theme.motionShortMs }
+                                            }
+                                        }
+                                        Rectangle {
+                                            anchors.centerIn: parent
+                                            width: 24
+                                            height: 24
+                                            radius: 12
+                                            color: swatch.modelData
+                                            border.width: 1
+                                            border.color: Theme.isDark
+                                                          ? Qt.rgba(1, 1, 1, 0.22)
+                                                          : Qt.rgba(0, 0, 0, 0.12)
+                                            antialiasing: true
+                                            AppIcon {
+                                                visible: swatch.selected
+                                                anchors.centerIn: parent
+                                                name: "check"
+                                                size: 13
+                                                color: {
+                                                    var c = swatch.modelData
+                                                    var r = parseInt(c.substr(1, 2), 16) / 255
+                                                    var g = parseInt(c.substr(3, 2), 16) / 255
+                                                    var b = parseInt(c.substr(5, 2), 16) / 255
+                                                    return (r * 0.299 + g * 0.587 + b * 0.114) > 0.62
+                                                           ? "#10233F" : "#FFFFFF"
+                                                }
+                                            }
                                         }
                                         MouseArea {
                                             id: swMa
                                             anchors.fill: parent
                                             hoverEnabled: true
                                             cursorShape: Qt.PointingHandCursor
-                                            onClicked: Theme.setSeedHex(modelData)
+                                            onClicked: Theme.setSeedHex(swatch.modelData)
                                         }
                                     }
                                 }
                                 AppColorSwatch {
-                                    size: 26
+                                    size: 28
                                     color: Theme.seed
                                     onColorPicked: function (hex) {
                                         if (Theme && Theme.setSeedHex)
@@ -200,6 +239,68 @@ Item {
                                 text: qsTr("当前 seed：") + (Theme.seed ? Theme.seed.toString() : "—")
                                 color: Theme.onSurfaceVariantColor
                                 font.pixelSize: Theme.fontCaption
+                            }
+                        }
+                    }
+
+                    AppCard {
+                        Layout.fillWidth: true
+                        title: qsTr("控件质感")
+                        subtitle: qsTr("实心 / 柔填充 / 描边 / 文字 / 危险态，悬停与按下都有反馈")
+                        headerIcon: "sliders"
+                        padding: Theme.space4
+                        contentSpacing: Theme.space3
+                        Flow {
+                            Layout.fillWidth: true
+                            spacing: Theme.space2
+                            AppButton {
+                                type: "filled"
+                                text: qsTr("主操作")
+                                icon: "play"
+                            }
+                            AppButton {
+                                type: "tonal"
+                                text: qsTr("柔填充")
+                                icon: "download"
+                            }
+                            AppButton {
+                                type: "outlined"
+                                text: qsTr("描边按钮")
+                                icon: "settings"
+                            }
+                            AppButton {
+                                type: "text"
+                                text: qsTr("文字按钮")
+                            }
+                            AppButton {
+                                type: "danger-outlined"
+                                text: qsTr("删除")
+                                icon: "trash"
+                            }
+                            AppButton {
+                                type: "filled"
+                                text: qsTr("禁用")
+                                enabled: false
+                            }
+                        }
+                        Row {
+                            spacing: Theme.space2
+                            AppButton {
+                                size: "sm"
+                                text: qsTr("小号")
+                            }
+                            AppButton {
+                                size: "md"
+                                text: qsTr("中号")
+                            }
+                            AppButton {
+                                size: "lg"
+                                text: qsTr("大号")
+                            }
+                            AppButton {
+                                type: "outlined"
+                                text: qsTr("进行中")
+                                loading: true
                             }
                         }
                     }

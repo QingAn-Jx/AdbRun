@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import "../Components"
 
 /**
  * 页签——指示条用软动效。
@@ -292,7 +293,7 @@ Item {
                                 id: cardLabel
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: control.itemLabel(modelData)
-                                color: cardItem.active ? Theme.primary : Theme.onSurfaceColor
+                                color: cardItem.active ? Theme.accent : Theme.onSurfaceColor
                                 font.pixelSize: Theme.fontBody
                                 font.weight: cardItem.active ? Font.Medium : Font.Normal
                                 Behavior on color {
@@ -397,7 +398,7 @@ Item {
             anchors.centerIn: parent
             visible: parent.visible
             text: "+"
-            color: parent.cardAddHover ? Theme.primary : Theme.onSurfaceVariantColor
+            color: parent.cardAddHover ? Theme.accent : Theme.onSurfaceVariantColor
             font.pixelSize: 16
             font.weight: Font.Medium
         }
@@ -495,7 +496,7 @@ Item {
                                 id: browserLabel
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: control.itemLabel(modelData)
-                                color: browserItem.active ? Theme.primary : Theme.onSurfaceColor
+                                color: browserItem.active ? Theme.accent : Theme.onSurfaceColor
                                 font.pixelSize: Theme.fontBody
                                 font.weight: browserItem.active ? Font.Medium : Font.Normal
                                 Behavior on color {
@@ -584,7 +585,7 @@ Item {
             anchors.centerIn: parent
             visible: parent.visible
             text: "+"
-            color: parent.browserAddHover ? Theme.primary : Theme.onSurfaceVariantColor
+            color: parent.browserAddHover ? Theme.accent : Theme.onSurfaceVariantColor
             font.pixelSize: 16
             font.weight: Font.Medium
         }
@@ -629,7 +630,13 @@ Item {
                                                && (control.segmentedFillWidth || _needShare)
         readonly property real _shareW: _count > 0 ? (_innerW / _count) : 64
 
-        // 滑动的选中底板，用表面层级做出轻微抬起
+        // 滑动的选中底板，用表面层级 + 紧凑阴影做出轻微抬起
+        SoftShadow {
+            source: segThumb
+            level: Theme.isDark ? 0 : 1
+            compact: true
+            cacheShadow: true
+        }
         Rectangle {
             id: segThumb
             property var targetItem: null
@@ -638,8 +645,9 @@ Item {
             width: targetItem ? Math.max(24, targetItem.width) : Math.max(40, parent.width / Math.max(1, control.model.length) - 6)
             height: Math.max(18, parent.height - 6)
             radius: Theme.shapeFull
-            color: Theme.surfaceContainerLowest
-            border.width: 0
+            color: Theme.isDark ? Theme.surfaceContainerHighest : Theme.surfaceContainerLowest
+            border.width: 1
+            border.color: Theme.isDark ? Theme.cardOutline : "transparent"
             antialiasing: true
             smooth: true
             z: 0
@@ -704,7 +712,7 @@ Item {
                             name: control.itemIcon(modelData)
                             glyph: control.itemIconGlyph(modelData)
                             size: 13
-                            color: index === control.currentIndex ? Theme.primary : Theme.onSurfaceVariantColor
+                            color: index === control.currentIndex ? Theme.accent : Theme.onSurfaceVariantColor
                         }
                         Text {
                             id: segLabel
@@ -775,7 +783,7 @@ Item {
                         anchors.centerIn: parent
                         anchors.verticalCenterOffset: -2
                         text: control.itemLabel(modelData)
-                        color: index === control.currentIndex ? Theme.primary : Theme.onSurfaceVariantColor
+                        color: index === control.currentIndex ? Theme.accent : Theme.onSurfaceVariantColor
                         font.pixelSize: Theme.fontBody
                         font.weight: index === control.currentIndex ? Font.DemiBold : Font.Medium
                         Behavior on color {
@@ -833,7 +841,7 @@ Item {
             height: 3
             radius: 1.5
             anchors.bottom: parent.bottom
-            color: Theme.primary
+            color: Theme.accent
             Behavior on x {
                 enabled: Theme.animationEnabled
                 NumberAnimation { duration: Theme.motionMediumMs; easing.type: Easing.OutCubic }

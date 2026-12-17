@@ -64,9 +64,10 @@ Item {
             radius: Theme.shapeMd + 2
             antialiasing: true
             smooth: true
-            // 软底板：浅色纯白；深色略抬起的炭黑
+            // 软底板：浅色纯白；深色略抬起的炭黑，靠 1px 低对比边勾出轮廓
             color: Theme.surfaceContainerLowest
-            border.width: 0
+            border.width: Theme.isDark ? 1 : 0
+            border.color: Theme.cardOutline
 
             ColumnLayout {
                 id: cardCol
@@ -201,9 +202,6 @@ Item {
                 ColumnLayout {
                     id: contentHost
                     Layout.fillWidth: true
-                    // 普通 Column/Flow 优先 childrenRect；避免 preferredHeight
-                    // 和 Layout.fillWidth 子项形成反馈环。
-                    Layout.preferredHeight: childrenRect.height
                     spacing: root.contentSpacing
                 }
             }

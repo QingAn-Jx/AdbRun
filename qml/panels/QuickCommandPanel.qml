@@ -1052,30 +1052,11 @@ Item {
                     color: Theme.onSurfaceVariantColor
                     font.pixelSize: Theme.fontCaption
                 }
-                Column {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    spacing: 6
-                    topPadding: 4
-                    visible: root.isCommands && !(searchField.text && searchField.text.length)
-                    AppButton {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        type: "filled"
-                        size: "sm"
-                        icon: "plus"
-                        text: qsTr("新建指令")
-                        onClicked: if (App && App.addQuickCommand) App.addQuickCommand()
-                        AppTooltip {
-                            target: parent
-                            text: qsTr("创建一条新的快捷指令")
-                            delayMs: 400
-                        }
-                    }
-                }
                 Row {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    spacing: 8
+                    spacing: Theme.space2
+                    visible: root.isCommands && !(searchField.text && searchField.text.length)
                     AppButton {
-                        visible: root.isCommands && !(searchField.text && searchField.text.length)
                         type: "filled"
                         size: "sm"
                         text: qsTr("新建指令")
@@ -1084,9 +1065,28 @@ Item {
                             if (App && App.addQuickCommand)
                                 App.addQuickCommand()
                         }
+                        AppTooltip {
+                            target: parent
+                            text: qsTr("创建一条新的快捷指令")
+                            delayMs: 400
+                        }
                     }
                     AppButton {
-                        visible: root.isHistory && root.commandCount > 0
+                        type: "outlined"
+                        size: "sm"
+                        text: qsTr("导入指令库")
+                        icon: "upload"
+                        onClicked: {
+                            if (App && App.importQuickCommands)
+                                App.importQuickCommands()
+                        }
+                    }
+                }
+                Row {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    spacing: 8
+                    visible: root.isHistory && root.commandCount > 0
+                    AppButton {
                         type: "outlined"
                         size: "sm"
                         text: qsTr("清空历史")

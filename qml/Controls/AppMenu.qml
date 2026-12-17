@@ -464,13 +464,11 @@ Item {
         id: bgPanel
         // 始终铺满菜单根节点（高度由 _panelHeight 绑定驱动）
         anchors.fill: parent
-        radius: Theme.shapeSm
+        radius: Theme.shapeMd
         // 强制不透明弹出面：菜单/右键必须盖住背后内容，不可读成「半透玻璃」
         color: Theme.isDark ? Theme.surfaceContainerHigh : Theme.surfaceContainerLowest
         border.width: 1
-        border.color: Theme.isDark
-                      ? Qt.rgba(1, 1, 1, 0.10)
-                      : Qt.rgba(0, 0, 0, 0.08)
+        border.color: Theme.isDark ? Theme.cardOutline : Theme.outlineVariant
         antialiasing: true
         smooth: true
         // 不透明层：避免 GraphicalEffects 采样时把板当成带 alpha

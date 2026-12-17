@@ -25,36 +25,58 @@ Item {
         return Theme.primary
     }
 
-    // 紧凑的工作台页头，不是营销横幅
-    implicitHeight: Math.max(44, body.implicitHeight + 16)
+    // 工作台页头：一条带品牌色微光的横幅，不是营销大图
+    implicitHeight: Math.max(60, body.implicitHeight + 22)
     Layout.fillWidth: true
     Layout.preferredHeight: implicitHeight
-    Layout.minimumHeight: 40
+    Layout.minimumHeight: 56
+
+    // 左侧品牌色柔光向右侧淡出，给内容一个清晰的起点
+    Rectangle {
+        anchors.fill: parent
+        gradient: Gradient {
+            orientation: Gradient.Horizontal
+            GradientStop {
+                position: 0.0
+                color: Qt.rgba(root.accent.r, root.accent.g, root.accent.b,
+                               Theme.isDark ? 0.14 : 0.085)
+            }
+            GradientStop {
+                position: 0.55
+                color: Qt.rgba(root.accent.r, root.accent.g, root.accent.b,
+                               Theme.isDark ? 0.035 : 0.02)
+            }
+            GradientStop { position: 1.0; color: "transparent" }
+        }
+    }
 
     RowLayout {
         id: body
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
-        anchors.leftMargin: 14
-        anchors.rightMargin: 12
-        anchors.topMargin: 8
-        anchors.bottomMargin: 8
-        spacing: 8
+        anchors.leftMargin: Theme.space4 + 2
+        anchors.rightMargin: Theme.space4
+        anchors.topMargin: 11
+        anchors.bottomMargin: 11
+        spacing: Theme.space3
 
         Rectangle {
             visible: root.icon.length > 0 && root.width >= 420
-            Layout.preferredWidth: 26
-            Layout.preferredHeight: 26
+            Layout.preferredWidth: 34
+            Layout.preferredHeight: 34
             Layout.alignment: Qt.AlignVCenter
-            radius: Theme.shapeXs
+            radius: Theme.shapeSm + 2
             color: Qt.rgba(root.accent.r, root.accent.g, root.accent.b,
-                           Theme.isDark ? 0.18 : 0.10)
+                           Theme.isDark ? 0.20 : 0.13)
+            border.width: 1
+            border.color: Qt.rgba(root.accent.r, root.accent.g, root.accent.b,
+                                  Theme.isDark ? 0.30 : 0.20)
 
             AppIcon {
                 anchors.centerIn: parent
                 name: root.icon
-                size: 14
+                size: 17
                 color: root.accent
             }
         }
@@ -63,15 +85,15 @@ Item {
             Layout.fillWidth: true
             Layout.minimumWidth: 100
             Layout.alignment: Qt.AlignVCenter
-            spacing: 1
+            spacing: 2
 
             Text {
                 Layout.fillWidth: true
                 text: root.title
                 color: Theme.onSurfaceColor
-                // 工具页标题用 fontLabel+2，不用展示级的 fontTitle
-                font.pixelSize: Theme.fontTitleSmall
+                font.pixelSize: Theme.fontHeadline
                 font.weight: Font.DemiBold
+                font.letterSpacing: 0.2
                 elide: Text.ElideRight
             }
             Text {
@@ -79,7 +101,7 @@ Item {
                 text: root.subtitle
                 visible: text.length > 0
                 color: Theme.onSurfaceVariantColor
-                font.pixelSize: Theme.fontCaption
+                font.pixelSize: Theme.fontLabel
                 wrapMode: Text.WordWrap
                 maximumLineCount: 1
                 elide: Text.ElideRight

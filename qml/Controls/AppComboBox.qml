@@ -794,7 +794,7 @@ Item {
                                     visible: isSelected
                                     name: "check"
                                     size: 14
-                                    color: Theme.primary
+                                    color: Theme.accent
                                 }
                             }
 

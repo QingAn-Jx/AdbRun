@@ -24,8 +24,8 @@ Item {
     id: control
     property string type: "filled"
     property string text: ""
-    // 工具栏可选择中性前景，避免实心品牌色在较亮的深色底板上失去对比。
-    property color textColor: Theme.primary
+    // 工具栏可选择中性前景；默认绑定淡色底上的强调文字 token。
+    property color textColor: Theme.onPrimaryTintColor
     /** sm | md | lg——桌面工具 / 默认 / 对话框主按钮 */
     property string size: "md"
     property string icon: ""
@@ -34,6 +34,8 @@ Item {
     property bool iconOnly: false
     property bool loading: false
     property bool useRipple: false
+    /** 实心按钮顶部的缎面高光与底部收边，让主操作不再像平面贴纸。 */
+    property bool showSheen: true
     signal clicked()
 
     readonly property bool _hasIcon: icon.length > 0 || iconGlyph.length > 0
@@ -142,12 +144,9 @@ Item {
                 return control._mixOnto(Theme.surfaceContainerHighest, Theme.danger, 0.22)
             return control._mixOnto(Theme.surfaceContainerLowest, Theme.danger, 0.10)
         }
-        // 安静的次级底板——比卡片高一个表面台阶，没有描边
-        if (type === "outlined") {
-            if (Theme.isDark)
-                return control._mixOnto(Theme.surfaceContainerHighest, Theme.primary, 0.10)
-            return control._mixOnto(Theme.surfaceContainer, Theme.primary, 0.06)
-        }
+        // Outlined 是真正的描边次级按钮：中性底板 + 1px outline，和 tonal 拉开
+        if (type === "outlined")
+            return Theme.surfaceContainerLowest
         if (type === "elevated")
             return Theme.surfaceContainerLowest
         if (type === "text")
@@ -228,7 +227,7 @@ Item {
         if (type === "text")
             return textColor
         if (type === "elevated" || type === "outlined")
-            return Theme.primary
+            return Theme.onPrimaryTintColor
         if (type === "danger-outlined")
             return Theme.danger
         if (type === "danger")
@@ -240,13 +239,23 @@ Item {
     SoftShadow {
         source: plate
         level: {
-            if (control.type !== "elevated" || !control.enabled)
+            if (!control.enabled)
                 return 0
-            if (control.isPressed)
+            if (control.type === "elevated") {
+                if (control.isPressed)
+                    return 1
+                if (control.isHovered)
+                    return 3
+                return 2
+            }
+            // 实心 / 软填充：静止保持平贴，只悬停时抬一级
+            if (control.isHovered && !control.isPressed
+                    && (control.type === "filled"
+                        || control.type === "tonal"
+                        || control.type === "danger")) {
                 return 1
-            if (control.isHovered)
-                return 3
-            return 2
+            }
+            return 0
         }
         compact: true
     }
@@ -263,7 +272,45 @@ Item {
         visible: control.type !== "text"
         antialiasing: true
         smooth: true
+        border.width: control.type === "outlined" ? 1 : 0
+        border.color: {
+            if (control.type !== "outlined")
+                return "transparent"
+            if (!control.enabled)
+                return Qt.rgba(Theme.outlineVariant.r, Theme.outlineVariant.g,
+                               Theme.outlineVariant.b, 0.55)
+            if (control.showFocusRing)
+                return Theme.primary
+            return Theme.outline
+        }
+    }
+
+    // 顶部缎面高光 + 底部收边（与底板同圆角，一次渐变覆盖，不加描边）
+    Rectangle {
+        anchors.fill: parent
+        radius: control._radius
+        visible: control.showSheen
+                 && (control.type === "filled"
+                     || control.type === "danger"
+                     || (control.type === "tonal" && Theme.isDark))
+        opacity: control.enabled ? (control.isPressed ? 0.55 : 1.0) : 0
+        antialiasing: true
+        smooth: true
         border.width: 0
+        z: 0.4
+        gradient: Gradient {
+            GradientStop { position: 0.00; color: Theme.sheenLight }
+            GradientStop {
+                position: 0.14
+                color: Qt.rgba(1, 1, 1, Theme.isDark ? 0.025 : 0.03)
+            }
+            GradientStop { position: 0.56; color: Qt.rgba(1, 1, 1, 0) }
+            GradientStop { position: 1.00; color: Theme.sheenShade }
+        }
+        Behavior on opacity {
+            enabled: Theme.animationEnabled
+            NumberAnimation { duration: 90 }
+        }
     }
 
     // text 类型的悬停底板（弱化表面，不是透明底上的墨色毛边）
@@ -414,16 +461,31 @@ Item {
             }
         }
 
-        AppIcon {
+        Item {
             visible: !control.loading && !control.iconOnly
                      && control._hasIcon
                      && control.iconPosition === "trailing"
+            width: control._iconPx
+            height: control._iconPx
             anchors.verticalCenter: parent.verticalCenter
-            name: control.icon
-            glyph: control.iconGlyph
-            size: control._iconPx
-            color: control.contentColor
-            dimWhenDisabled: false
+
+            AppIcon {
+                anchors.verticalCenter: parent.verticalCenter
+                x: (parent.width - width) / 2
+                   + (control.isHovered && control.interactive ? 2 : 0)
+                name: control.icon
+                glyph: control.iconGlyph
+                size: control._iconPx
+                color: control.contentColor
+                dimWhenDisabled: false
+                Behavior on x {
+                    enabled: Theme.animationEnabled
+                    NumberAnimation {
+                        duration: Theme.motionShortMs
+                        easing.type: Easing.OutCubic
+                    }
+                }
+            }
         }
     }
 

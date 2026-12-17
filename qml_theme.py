@@ -84,19 +84,15 @@ def _install_ui_font(app: QGuiApplication) -> None:
 
 
 def _normalize_seed(seed: QColor) -> tuple[float, float, float]:
-    """整理色相和可用的彩度 / 明度，灰、霓虹、发闷的种子也能得出品牌色板。"""
+    """把任意 seed 整理到可生成完整色板的区间（灰、荧光、过暗都能兜住）。"""
     h, s, v, _ = seed.getHsvF()
-    # Qt 把纯灰映射成 h≈0（红）。没有彩度时改用沉稳的青绿。
     if s < 0.08:
-        h = 0.48  # 约 173°，对齐默认的清新青绿种子族
-    # 近灰：补一个沉稳的彩度下限（有真实色偏时保留色相）
+        h = 0.60  # 灰 seed 默认落到冷静的钴蓝
     s = max(s, 0.32)
-    # 近黑 / 近白的种子：抬到中间一带，主色才不会发闷
     if v < 0.18:
         v = 0.42
-    elif v > 0.94:
-        v = 0.62
-    # 过亮的霓虹：压一点饱和度，实心填充才不会晃眼
+    elif v > 0.985:
+        v = 0.72
     if s > 0.92 and 0.35 < v < 0.85:
         s = 0.82
     return h, s, v
@@ -148,202 +144,155 @@ def _ensure_contrast(fg: QColor, bg: QColor, min_ratio: float = 4.5) -> QColor:
 def _solid_primary_with_light_label(
     h: float, s: float, v: float, *, is_dark: bool
 ) -> tuple[QColor, QColor]:
-    """
-    实心主按钮一对：品牌底板 + 浅色 onPrimary（绝不用黑字压青绿）。
+    """实心主按钮配色对：品牌底板 + 浅色 onPrimary。
 
-    产品规则（beautiful-gui / MD3 实心 + welcome-dna 清新）：
-      - 实心主色上优先白 / 柔白字。
-      - 种子太亮、白字达不到 4.5:1 时，把底板压深，不要改成黑字。
-      - 深色界面：中等亮度的品牌色（能读、不霓虹），字仍然用浅色。
+    浅色主题从 seed 出发，只有白字对比不足时才压暗，避免把蓝色一律压成海军蓝；
+    深色主题把明度收到中等区间，白字站得住，又不会像霓虹一样抢内容。
     """
-    hue_deg = h * 360.0
-    # 带一点点种子色偏的柔白，压在青绿上比纯 #FFF 干净
     on_light = _hsv(h, 0.04, 0.99)
     pure_w = QColor("#FFFFFF")
 
     if is_dark:
-        # 深色外壳：主色要有一点光，但得够深，白字才站得住
-        ps = _clamp(s * 0.78)
-        pv = 0.58
-        if 200.0 <= hue_deg <= 260.0:
-            pv = 0.62
-        elif hue_deg <= 25.0 or hue_deg >= 340.0:
-            pv = 0.56
-            ps = _clamp(s * 0.72)
-        elif 45.0 <= hue_deg <= 95.0:
-            pv = 0.50
-            ps = min(ps, 0.80)
+        ps = min(s, 0.90)
+        pv = min(max(v * 0.86, 0.60), 0.82)
     else:
-        # 浅色外壳：把品牌色压深，白字才能过大约 4.5:1
-        ps = _clamp(s * 0.94 if s > 0.55 else s * 0.98)
-        # 起步就比原始种子深——中等青绿要白字，大约得 V≤0.48
-        pv = min(max(v, 0.42), 0.50)
-        if 45.0 <= hue_deg <= 95.0:
-            pv = min(pv, 0.44)
-            ps = min(ps, 0.86)
-        elif hue_deg <= 25.0 or hue_deg >= 340.0:
-            pv = min(pv, 0.52)
+        ps = s
+        pv = v
 
     primary = _hsv(h, ps, pv)
-
-    # 一直压深，直到柔白（或纯白）达到目标对比
-    # 4.6 而不是 4.5：步长 0.025 会停在 4.48 这种"差一点"的值上。
     target = 4.6
-    for _ in range(28):
+    for _ in range(40):
         if _contrast_ratio(on_light, primary) >= target:
             return primary, on_light
         if _contrast_ratio(pure_w, primary) >= target:
             return primary, pure_w
         hh, ss, vv, _ = primary.getHsvF()
-        # 优先压明度；已经够深就略提饱和度
         if vv > 0.22:
             vv = _clamp(vv - 0.025)
         else:
             ss = _clamp(ss + 0.02)
         primary = _hsv(hh, ss, vv)
 
-    # 最后仍用浅色字（大控件大约 3:1），不用黑墨
     on = pure_w if _contrast_ratio(pure_w, primary) >= _contrast_ratio(on_light, primary) else on_light
     return primary, on
 
 
 def _derive_from_seed(seed: QColor, is_dark: bool) -> dict[str, str]:
-    """
-    种子色 → 一整套语义配色（HSV 经验值 + 对比度守门）。
+    """seed 推导整套语义色板。
 
-    这一版的目标：
-      - 实心主色始终用浅色 onPrimary（不够就压深底板）
-      - 表面阶梯按明度排开；深色卡片靠提亮抬起来，不靠黑墨
-      - onSurface 是柔墨（炭灰 / 米白），深色上绝不用纯黑
-      - 表面微染色保持低彩度（清新，不要紫板）
-      - danger / success / warning 色相固定；info 跟着种子走
-      - windowBorder 不透明，给 DWM 用
+    表面阶梯保持低彩度中性色（避免整窗染成同一色），强调色保留 seed 的活性；
+    primary 给白字实心按钮，accent 给图标 / 指示条 / 选中态，两者分工。
     """
     h, s, v = _normalize_seed(seed)
-
-    # 实心品牌色 + 浅色字（两种主题都是）——修掉青绿按钮上的黑字
     primary, on_primary = _solid_primary_with_light_label(h, s, v, is_dark=is_dark)
 
     if is_dark:
-        # 容器：中暗的品牌色罩 + 浅色可读字
-        # passion8 深色 secondary ≈ #373737；导航选中仍用种子色罩（sidebar-accent）
         primary_container = _hsv(h, _clamp(s * 0.36), 0.30)
         on_primary_container = _ensure_contrast(
             _hsv(h, _clamp(s * 0.16), 0.94), primary_container, 4.5
         )
-        # 导航 / 列表选中 ≈ 背景上的 primary@20%（passion8 .dark --accent 混合）
-        secondary_container = _mix(
-            _hsv(h, _clamp(s * 0.22), 0.26),
-            _hsv(h, 0.02, 0.18),
-            0.35,
-        )
+        secondary_container = _mix(_hsv(h, 0.010, 0.132), _hsv(h, s, v), 0.22)
         on_secondary_container = _ensure_contrast(
             _hsv(h, _clamp(s * 0.12), 0.94), secondary_container, 4.5
         )
 
-        # 深色表面阶梯——层次靠明度，不靠发丝线。
-        # 设置页：画布 → PageShell 槽 → AppCard → 芯片 / 输入框。
-        # 槽和卡片之间要有真正的台阶，分组才不会糊成一片。
-        #
-        # 色相跟强调色走，明度固定层级；染色不依赖渐变开关。
-        # 暗面上过低的彩度会在 8 位色值中只剩几个级差，切换强调色几乎看不见。
-        bg = _hsv(h, 0.320, 0.100)           # 窗口画布
-        surf_low = _hsv(h, 0.280, 0.132)     # 导航 / 外壳
-        surf = _hsv(h, 0.260, 0.152)         # PageShell 槽（设置页底板）
-        surf_lowest = _hsv(h, 0.230, 0.184)  # AppCard / 设备 / 终端底板
-        surf_high = _hsv(h, 0.210, 0.224)    # 卡片里的内条
-        surf_highest = _hsv(h, 0.200, 0.268) # 芯片 / 输入框 / 安静按钮
-        # 深色标题条抬到正文之上，设备 / 终端 / 指令库共用这一层。
-        # 原来的 0.158 太接近窗口背景，顶部轮廓在暗屏上容易消失。
-        surf_toolbar = _hsv(h, 0.200, 0.265)
-        # 终端内容保持炭灰，但必须和窗口画布分开；低彩度避免大片泛绿。
-        # 标题条比内容亮，内容又比画布亮，不再把终端压在接近画布的 0.108。
-        terminal_well = _hsv(h, 0.240, 0.190)
-        # 柔米白墨——passion8 深色前景大约 #f3f3f3
-        on_surf = _ensure_contrast(_hsv(h, 0.008, 0.955), bg, 7.0)
-        on_var = _ensure_contrast(_hsv(h, 0.010, 0.72), bg, 4.5)   # 大约 #b7b7b7 这一族
-        outline = _hsv(h, 0.060, 0.560)      # 卡片上约 4:1，输入框边界才立得住
-        outline_var = _hsv(h, 0.040, 0.300)
-        item_hover = QColor(255, 255, 255, 14)
-        item_press = QColor(255, 255, 255, 22)
-        item_check = QColor(255, 255, 255, 30)
-        shadow = QColor(0, 0, 0, 90)
-        scrim = QColor(0, 0, 0, 140)
-        # 语义色：success 从 155°（和 173° 品牌青几乎同色）挪到 148°，
-        # info 从"等于 primary"改成偏冷的 192°，四个语义色各管一件事。
-        # danger 在深色下用浅红（MD3 深色 error 的做法），配深红墨 onDanger。
-        danger = _hsv(4 / 360, 0.54, 0.93)
-        success = _hsv(148 / 360, 0.56, 0.74)
-        warning = _hsv(42 / 360, 0.66, 0.84)
-        info = _hsv(192 / 360, 0.52, 0.80)
-        # 比纯表面稍强一点，深色桌面上 DWM 的 1px 边才看得清
+        # 深色石墨阶梯：画布 -> 卡片 -> 容器 -> 内条，靠明度分层，只留极低色相染色
+        bg = _hsv(h, 0.010, 0.070)
+        surf_low = _hsv(h, 0.010, 0.108)
+        surf_lowest = _hsv(h, 0.010, 0.094)
+        surf = _hsv(h, 0.008, 0.118)
+        surf_high = _hsv(h, 0.008, 0.155)
+        surf_highest = _hsv(h, 0.006, 0.190)
+        surf_toolbar = _hsv(h, 0.008, 0.138)
+        terminal_well = _hsv(h, 0.012, 0.086)
+        on_surf = _ensure_contrast(_hsv(h, 0.004, 0.955), bg, 10.0)
+        on_var = _ensure_contrast(_hsv(h, 0.008, 0.70), bg, 4.5)
+        outline = _hsv(h, 0.012, 0.38)
+        outline_var = _hsv(h, 0.010, 0.215)
+        item_hover = QColor(255, 255, 255, 12)
+        item_press = QColor(255, 255, 255, 20)
+        item_check = QColor(255, 255, 255, 28)
+        shadow = QColor(0, 0, 0, 80)
+        scrim = QColor(0, 0, 0, 150)
+        danger = _hsv(4 / 360, 0.64, 0.90)
+        success = _hsv(152 / 360, 0.58, 0.72)
+        warning = _hsv(40 / 360, 0.72, 0.84)
+        info = _hsv(202 / 360, 0.58, 0.80)
         window_border = _mix(bg, QColor("#FFFFFF"), 0.16)
         window = bg
         window_active = bg
+        card_outline = _mix(surf_lowest, QColor("#FFFFFF"), 0.10)
+        sheen_light = QColor(255, 255, 255, 40)
+        sheen_shade = QColor(0, 0, 0, 28)
     else:
-        # 柔容器：透气的罩色、低彩度（点缀，不大面染色）
-        # passion8 浅色：白卡片、muted #f5f5f5、边框 #e8e8e8、强调色 = primary@12%
         primary_container = _hsv(h, _clamp(s * 0.12), 0.96)
         on_primary_container = _ensure_contrast(
             _hsv(h, _clamp(s * 0.52), 0.22), primary_container, 4.5
         )
-        # secondary ≈ #eee；导航用的 secondary-container = 白底上的 primary@12%（sidebar-accent）
-        secondary_container = _mix(QColor("#FFFFFF"), primary, 0.10)
+        secondary_container = _mix(QColor("#FFFFFF"), _hsv(h, s, v), 0.16)
         on_secondary_container = _ensure_contrast(
             _hsv(h, _clamp(s * 0.42), 0.28), secondary_container, 4.5
         )
 
-        # 浅色也从种子色相生成整套表面，不再给固定青灰底混入少量 primary。
-        # 画布只留一层很淡的种子色：关掉渐变时它是一块纯色底，
-        # 染色过重会被误看成一层渐变洗色；卡片和终端仍然接近白色。
-        bg = _hsv(h, 0.045, 0.945)
-        surf_lowest = _hsv(h, 0.012, 1.000)
-        surf_low = _hsv(h, 0.035, 0.970)
-        surf = _hsv(h, 0.055, 0.940)
-        surf_high = _hsv(h, 0.065, 0.900)
-        surf_highest = _hsv(h, 0.075, 0.870)
-        # 标题条比正文暗；终端保持近白的轻染色，避免大面积浓色影响阅读。
-        surf_toolbar = _hsv(h, 0.065, 0.930)
-        terminal_well = _hsv(h, 0.025, 0.990)
-        # 柔炭灰墨——passion8 --foreground #0a0a0a / muted-foreground #606060
-        # 文字和边界使用同族低彩度色，切换到蓝 / 紫等强调色后不残留青绿色偏。
-        on_surf = _hsv(h, 0.160, 0.090)
-        on_var = _hsv(h, 0.120, 0.410)
-        outline = _hsv(h, 0.150, 0.510)
-        outline_var = _hsv(h, 0.070, 0.820)
-        item_hover = QColor(0, 0, 0, 6)
-        item_press = QColor(0, 0, 0, 10)
-        item_check = QColor(0, 0, 0, 13)
+        # 浅色纸感阶梯：冷灰画布 -> 半亮外壳 -> 纯白卡片，靠明度 + 轻阴影分层
+        bg = _hsv(h, 0.012, 0.956)
+        surf_lowest = QColor("#FFFFFF")
+        surf_low = _hsv(h, 0.010, 0.984)
+        surf = _hsv(h, 0.014, 0.950)
+        surf_high = _hsv(h, 0.016, 0.930)
+        surf_highest = _hsv(h, 0.018, 0.905)
+        surf_toolbar = _hsv(h, 0.014, 0.966)
+        terminal_well = _hsv(h, 0.006, 0.995)
+        on_surf = _hsv(h, 0.16, 0.105)
+        on_var = _hsv(h, 0.10, 0.43)
+        outline = _hsv(h, 0.04, 0.64)
+        outline_var = _hsv(h, 0.035, 0.885)
+        item_hover = QColor(0, 0, 0, 5)
+        item_press = QColor(0, 0, 0, 9)
+        item_check = QColor(0, 0, 0, 14)
         shadow = QColor(0, 0, 0, 24)
-        scrim = QColor(0, 0, 0, 48)
-        # 语义色：danger / warning 压到白底 4.5:1 以上（原来 warning 3.0，做文字不可读）；
-        # success 挪开品牌青的色相；info 用偏冷的 192°，不再和 primary 同值。
-        danger = QColor("#C4312A")
-        success = _hsv(148 / 360, 0.86, 0.53)
-        warning = QColor("#B45309")
-        info = _hsv(192 / 360, 0.88, 0.50)
-        # 柔边——带一点品牌色，白卡片才从画布上抬起来
-        window_border = _hsv(h, 0.100, 0.740)
+        scrim = QColor(0, 0, 0, 52)
+        danger = QColor("#C81E1E")
+        success = QColor("#0F7A32")
+        warning = QColor("#A14A07")
+        info = QColor("#0369A1")
+        window_border = _hsv(h, 0.04, 0.86)
         window = bg
         window_active = bg
+        card_outline = QColor("#E4E7EE")
+        sheen_light = QColor(255, 255, 255, 54)
+        sheen_shade = QColor(0, 0, 0, 16)
 
-    # 换色相后各表面的相对亮度会变化；正文与次要文字都按实际背景守住可读性。
+    # 换 seed 后各表面亮度会变，正文/次要文字逐个守住 4.5:1
     for text_surface in (bg, surf_lowest, surf_low, surf, surf_high, surf_highest,
                          surf_toolbar, terminal_well):
         on_surf = _ensure_contrast(on_surf, text_surface, 4.5)
         on_var = _ensure_contrast(on_var, text_surface, 4.5)
 
-    # 守门：实心品牌色上的 onPrimary 必须偏浅
+    # 图标 / 指示条 / 链接用的活性强调色：比实心 primary 更鲜，和 success 绿拉开色相
+    if is_dark:
+        accent = _hsv(h, _clamp(s * 0.70), 0.88)
+        accent = _ensure_contrast(accent, surf_lowest, 4.5)
+    else:
+        accent = _hsv(h, min(0.95, s * 1.05), min(v, 0.92))
+        # 浅色下过亮的天青/青绿会掉到 3:1 以下，保住图标和指示条的可见度
+        accent = _ensure_contrast(accent, surf_lowest, 3.2)
+
     if _rel_luminance(on_primary) < 0.5 and _contrast_ratio(QColor("#FFFFFF"), primary) >= 3.0:
         on_primary = _hsv(h, 0.04, 0.99)
     on_primary = _ensure_contrast(on_primary, primary, 3.5)
 
-    # danger 实心底板上的墨：浅色下白字压深红；深色下 danger 是浅红，
-    # 必须换深红墨（白字压浅红只有 2.4:1，MD3 深色 error / onError 也这么配）。
     if is_dark:
         on_danger = _hsv(danger.getHsvF()[0], 0.62, 0.24)
     else:
         on_danger = QColor("#FFFFFF")
+
+    # 淡色底上的强调文字（outlined / text 按钮、链接），保证落在卡片上 >= 4.5:1
+    if is_dark:
+        on_primary_tint = _ensure_contrast(accent, surf_lowest, 4.5)
+    else:
+        wash = _mix(surf_lowest, primary, 0.12)
+        on_primary_tint = _ensure_contrast(primary, wash, 4.5)
 
     def n(c: QColor) -> str:
         if c.alpha() < 255:
@@ -352,9 +301,11 @@ def _derive_from_seed(seed: QColor, is_dark: bool) -> dict[str, str]:
 
     return {
         "primary": n(primary),
+        "accent": n(accent),
         "onPrimary": n(on_primary),
         "primaryContainer": n(primary_container),
         "onPrimaryContainer": n(on_primary_container),
+        "onPrimaryTint": n(on_primary_tint),
         "secondaryContainer": n(secondary_container),
         "onSecondaryContainer": n(on_secondary_container),
         "background": n(bg),
@@ -367,16 +318,18 @@ def _derive_from_seed(seed: QColor, is_dark: bool) -> dict[str, str]:
         "surfaceContainer": n(surf),
         "surfaceContainerHigh": n(surf_high),
         "surfaceContainerHighest": n(surf_highest),
-        # 窗格标题条 / 卡片内工具栏——卡片内部的第一级台阶
         "surfaceToolbar": n(surf_toolbar),
         "terminalWell": n(terminal_well),
         "outline": n(outline),
         "outlineVariant": n(outline_var),
+        "cardOutline": n(card_outline),
         "itemHover": n(item_hover),
         "itemPress": n(item_press),
         "itemCheck": n(item_check),
         "shadow": n(shadow),
         "scrim": n(scrim),
+        "sheenLight": n(sheen_light),
+        "sheenShade": n(sheen_shade),
         "windowBackground": n(window),
         "windowActiveBackground": n(window_active),
         "windowBorder": n(window_border),
@@ -386,7 +339,6 @@ def _derive_from_seed(seed: QColor, is_dark: bool) -> dict[str, str]:
         "warning": n(warning),
         "info": n(info),
         "navIndicator": n(primary),
-        # 渐变主题色标（Theme.gradientEnabled 时用）
         **_gradient_tokens(h, s, v, primary, bg, is_dark, n),
     }
 
@@ -572,7 +524,7 @@ class Theme(QObject):
         self._refresh()
 
     def _load_seed(self) -> QColor:
-        """读取上次保存的强调色；旧配置没有这个键时用默认青绿。"""
+        """读取上次保存的强调色；旧配置没有这个键时用默认钴蓝。"""
         try:
             from terminal_app.config.app_config import load_app_section
 
@@ -584,7 +536,7 @@ class Theme(QObject):
                     return color
         except Exception:
             pass
-        return QColor("#0E9F90")
+        return QColor("#3B82F6")
 
     def _persist_seed(self, hex_color: str) -> None:
         try:
@@ -648,8 +600,15 @@ class Theme(QObject):
 
     # --- 颜色 ---
     def gPrimary(self) -> QColor:
-        # 深青绿：实心主按钮上用白字（不要中段霓虹）
-        return self._c("primary", "#0A7A6E")
+        return self._c("primary", "#3371D6")
+
+    def gAccent(self) -> QColor:
+        """图标 / 指示条 / 选中态用的活性强调色。"""
+        return self._c("accent", "#3B82F6")
+
+    def gOnPrimaryTint(self) -> QColor:
+        """淡色底上的强调文字（按钮 text / outlined、链接）。"""
+        return self._c("onPrimaryTint", "#2E66C2")
 
     def gOnPrimary(self) -> QColor:
         return self._c("onPrimary", "#F7FFFE")
@@ -714,8 +673,17 @@ class Theme(QObject):
         return self._c("outline", "#6F7876")
 
     def gOutlineVariant(self) -> QColor:
-        # passion8 --border #e8e8e8 的对应边色
-        return self._c("outlineVariant", "#E8E8E8")
+        return self._c("outlineVariant", "#E7EAF0")
+
+    def gCardOutline(self) -> QColor:
+        """卡片描边：浅色几乎不可见，深色给 1px 低对比高光边。"""
+        return self._c("cardOutline", "#E4E7EE")
+
+    def gSheenLight(self) -> QColor:
+        return self._c("sheenLight", "#36FFFFFF")
+
+    def gSheenShade(self) -> QColor:
+        return self._c("sheenShade", "#10000000")
 
     def gItemHover(self) -> QColor:
         return self._c("itemHover", "#14000000")
@@ -760,7 +728,7 @@ class Theme(QObject):
         return self._c("warning", "#CD8900")
 
     def gInfo(self) -> QColor:
-        return self._c("info", "#0E9F90")
+        return self._c("info", "#0369A1")
 
     # --- 环境罩色光斑 + 旧渐变色标（gradientEnabled 时用） ---
     def gGradientOrbA(self) -> QColor:
@@ -794,13 +762,13 @@ class Theme(QObject):
         return self._c("gradientNavEnd", "#FAFAFA")
 
     def gGradientPrimaryStart(self) -> QColor:
-        return self._c("gradientPrimaryStart", "#0A7A6E")
+        return self._c("gradientPrimaryStart", "#3371D6")
 
     def gGradientPrimaryMid(self) -> QColor:
-        return self._c("gradientPrimaryMid", "#0A7A6E")
+        return self._c("gradientPrimaryMid", "#3371D6")
 
     def gGradientPrimaryEnd(self) -> QColor:
-        return self._c("gradientPrimaryEnd", "#0A7A6E")
+        return self._c("gradientPrimaryEnd", "#3371D6")
 
     # --- 布局 / 字号 / 动效（常量，形态语言：柔和 MD3） ---
     def space1(self) -> int:
@@ -930,7 +898,9 @@ class Theme(QObject):
     seed = Property(QColor, getSeed, notify=changed)
 
     primary = Property(QColor, gPrimary, notify=changed)
+    accent = Property(QColor, gAccent, notify=changed)
     onPrimaryColor = Property(QColor, gOnPrimary, notify=changed)
+    onPrimaryTintColor = Property(QColor, gOnPrimaryTint, notify=changed)
     primaryContainer = Property(QColor, gPrimaryContainer, notify=changed)
     onPrimaryContainerColor = Property(QColor, gOnPrimaryContainer, notify=changed)
     secondaryContainer = Property(QColor, gSecondaryContainer, notify=changed)
@@ -950,6 +920,9 @@ class Theme(QObject):
     terminalWellHex = Property(str, gTerminalWellHex, notify=changed)
     outline = Property(QColor, gOutline, notify=changed)
     outlineVariant = Property(QColor, gOutlineVariant, notify=changed)
+    cardOutline = Property(QColor, gCardOutline, notify=changed)
+    sheenLight = Property(QColor, gSheenLight, notify=changed)
+    sheenShade = Property(QColor, gSheenShade, notify=changed)
     itemHover = Property(QColor, gItemHover, notify=changed)
     itemPress = Property(QColor, gItemPress, notify=changed)
     itemCheck = Property(QColor, gItemCheck, notify=changed)

@@ -68,7 +68,7 @@ Rectangle {
                 glyph: root.checkable ? "" : root.iconGlyph
                 size: 16
                 color: root.isDanger ? Theme.danger
-                                     : (root.checked ? Theme.primary : Theme.onSurfaceColor)
+                                     : (root.checked ? Theme.accent : Theme.onSurfaceColor)
             }
         }
 

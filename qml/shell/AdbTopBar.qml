@@ -133,11 +133,20 @@ Item {
                 visible: !root.ultraCompact
 
                 Rectangle {
-                    width: 20
-                    height: 20
-                    radius: 5
+                    width: 22
+                    height: 22
+                    radius: 6
                     color: Theme.primary
                     anchors.verticalCenter: parent.verticalCenter
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: parent.radius
+                        gradient: Gradient {
+                            GradientStop { position: 0.0; color: Theme.sheenLight }
+                            GradientStop { position: 0.5; color: Qt.rgba(1, 1, 1, 0) }
+                            GradientStop { position: 1.0; color: Theme.sheenShade }
+                        }
+                    }
                     Text {
                         anchors.centerIn: parent
                         text: "A"
@@ -218,7 +227,7 @@ Item {
                                    : 0
                             height: 2
                             radius: 1
-                            color: Theme.primary
+                            color: Theme.accent
                             visible: navCell.selected
                             Behavior on width {
                                 enabled: Theme.animationEnabled

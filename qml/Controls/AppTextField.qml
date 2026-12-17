@@ -115,14 +115,14 @@ Item {
                 anchors.fill: parent
                 anchors.margins: 2
                 z: 1
-                radius: Theme.shapeSm
+                radius: Theme.shapeSm + 1
                 antialiasing: true
                 smooth: true
                 color: {
-                    // 干净的白/最低底板（shadcn 风格）——发丝边才有对比
+                    // 浅色：白底 + 发丝边；深色：输入框比卡片高一档，边界才立得住
                     if (!control.enabled)
-                        return Theme.surfaceContainerHigh
-                    return Theme.surfaceContainerLowest
+                        return Theme.surfaceContainer
+                    return Theme.isDark ? Theme.surfaceContainerHigh : Theme.surfaceContainerLowest
                 }
                 border.width: control.showAccent ? 1.5 : 1
                 border.color: {
