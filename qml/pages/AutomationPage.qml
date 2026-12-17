@@ -99,7 +99,7 @@ Item {
             title: qsTr("批量执行 ADB 命令")
             subtitle: qsTr("从快捷指令或 CSV 生成批量命令，执行过程和结果都留在同一页里看")
             icon: "play"
-            iconTone: "primary"
+            iconTone: "amber"
 
             // P3：页头里只放一条紧凑摘要——有结果后才显示 PASS/FAIL
             Row {

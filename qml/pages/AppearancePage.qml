@@ -46,7 +46,7 @@ Item {
             title: qsTr("外观")
             subtitle: qsTr("壳层主题、强调色与终端配色")
             icon: "theme"
-            iconTone: "primary"
+            iconTone: "violet"
 
             Row {
                 spacing: 6
@@ -109,6 +109,7 @@ Item {
                         title: qsTr("界面主题")
                         subtitle: qsTr("浅色 / 深色 / 跟随系统。切换界面主题时，终端浅色 / 工作台配色会一起变")
                         headerIcon: "theme"
+                        headerIconColor: Theme.accent
                         ColumnLayout {
                             Layout.fillWidth: true
                             spacing: 0
@@ -144,6 +145,7 @@ Item {
                         title: qsTr("强调色")
                         subtitle: qsTr("按钮、选中态与焦点等强调元素随颜色变化，重启后保持")
                         headerIcon: "theme"
+                        headerIconColor: Theme.warning
                         ColumnLayout {
                             Layout.fillWidth: true
                             spacing: Theme.space3
@@ -240,6 +242,7 @@ Item {
                         title: qsTr("终端配色")
                         subtitle: qsTr("写入本地 settings，下次启动保持")
                         headerIcon: "terminal"
+                        headerIconColor: Theme.teal
                         ColumnLayout {
                             Layout.fillWidth: true
                             spacing: Theme.space2

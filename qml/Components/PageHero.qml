@@ -18,11 +18,14 @@ Item {
     default property alias trailing: trailingHost.data
 
     readonly property color accent: {
-        if (iconTone === "success") return Theme.success
-        if (iconTone === "warning") return Theme.warning
+        if (iconTone === "success" || iconTone === "green") return Theme.success
+        if (iconTone === "warning" || iconTone === "amber") return Theme.warning
         if (iconTone === "danger") return Theme.danger
-        if (iconTone === "info") return Theme.info
-        return Theme.primary
+        if (iconTone === "info" || iconTone === "sky") return Theme.info
+        if (iconTone === "violet") return Theme.violet
+        if (iconTone === "teal") return Theme.teal
+        if (iconTone === "rose") return Theme.rose
+        return Theme.accent
     }
 
     // 工作台页头：一条带品牌色微光的横幅，不是营销大图
@@ -40,9 +43,8 @@ Item {
         bottomLeftRadius: 0
         bottomRightRadius: 0
         antialiasing: true
-        color: Theme.isDark
-               ? Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.10)
-               : Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.055)
+        // 页头底板用中性表面色，不再被强调色整块染色；颜色只留给图标和操作控件
+        color: Theme.heroSurface
     }
 
     RowLayout {
@@ -63,10 +65,10 @@ Item {
             Layout.alignment: Qt.AlignVCenter
             radius: Theme.shapeSm + 2
             color: Qt.rgba(root.accent.r, root.accent.g, root.accent.b,
-                           Theme.isDark ? 0.22 : 0.14)
+                           Theme.isDark ? 0.24 : 0.15)
             border.width: 1
             border.color: Qt.rgba(root.accent.r, root.accent.g, root.accent.b,
-                                  Theme.isDark ? 0.32 : 0.22)
+                                  Theme.isDark ? 0.34 : 0.24)
 
             AppIcon {
                 anchors.centerIn: parent

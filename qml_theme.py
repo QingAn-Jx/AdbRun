@@ -223,6 +223,10 @@ def _derive_from_seed(seed: QColor, is_dark: bool) -> dict[str, str]:
         card_outline = QColor("#2D2F35")
         sheen_light = QColor(255, 255, 255, 36)
         sheen_shade = QColor(0, 0, 0, 30)
+        hero_surface = QColor("#232429")
+        violet = QColor("#A78BFA")
+        teal = QColor("#2DD4BF")
+        rose = QColor("#FB7185")
     else:
         primary_container = _hsv(h, _clamp(s * 0.12), 0.96)
         on_primary_container = _ensure_contrast(
@@ -261,6 +265,10 @@ def _derive_from_seed(seed: QColor, is_dark: bool) -> dict[str, str]:
         card_outline = QColor("#E3E0D7")
         sheen_light = QColor(255, 255, 255, 54)
         sheen_shade = QColor(0, 0, 0, 18)
+        hero_surface = QColor("#F4F2ED")
+        violet = QColor("#6D4AE0")
+        teal = QColor("#0B7A70")
+        rose = QColor("#C2254D")
 
     # 换 seed 后各表面亮度会变，正文/次要文字逐个守住 4.5:1
     for text_surface in (bg, surf_lowest, surf_low, surf, surf_high, surf_highest,
@@ -337,6 +345,10 @@ def _derive_from_seed(seed: QColor, is_dark: bool) -> dict[str, str]:
         "success": n(success),
         "warning": n(warning),
         "info": n(info),
+        "violet": n(violet),
+        "teal": n(teal),
+        "rose": n(rose),
+        "heroSurface": n(hero_surface),
         "navIndicator": n(primary),
     }
 
@@ -609,6 +621,19 @@ class Theme(QObject):
     def gInfo(self) -> QColor:
         return self._c("info", "#0369A1")
 
+    def gViolet(self) -> QColor:
+        return self._c("violet", "#6D4AE0")
+
+    def gTeal(self) -> QColor:
+        return self._c("teal", "#0B7A70")
+
+    def gRose(self) -> QColor:
+        return self._c("rose", "#C2254D")
+
+    def gHeroSurface(self) -> QColor:
+        """页头中性底板：不随强调色染色，避免整页同一种色。"""
+        return self._c("heroSurface", "#F4F2ED")
+
     # --- 布局 / 字号 / 动效（常量，形态语言：柔和 MD3） ---
     def space1(self) -> int:
         return 4
@@ -774,6 +799,10 @@ class Theme(QObject):
     success = Property(QColor, gSuccess, notify=changed)
     warning = Property(QColor, gWarning, notify=changed)
     info = Property(QColor, gInfo, notify=changed)
+    violet = Property(QColor, gViolet, notify=changed)
+    teal = Property(QColor, gTeal, notify=changed)
+    rose = Property(QColor, gRose, notify=changed)
+    heroSurface = Property(QColor, gHeroSurface, notify=changed)
 
     space1 = Property(int, space1, constant=True)
     space2 = Property(int, space2, constant=True)

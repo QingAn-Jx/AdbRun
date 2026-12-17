@@ -827,7 +827,7 @@ Item {
                             visible: favorite && !root.isHistory
                             name: "star"
                             size: 11
-                            color: Theme.primary
+                            color: Theme.warning
                             Layout.alignment: Qt.AlignVCenter
                             Layout.preferredWidth: 12
                         }

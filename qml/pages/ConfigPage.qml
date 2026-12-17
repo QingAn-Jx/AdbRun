@@ -20,7 +20,7 @@ Item {
             title: qsTr("设置")
             subtitle: qsTr("运行维护、终端安全与配置迁移放在一个页面里")
             icon: "settings"
-            iconTone: "primary"
+            iconTone: "teal"
 
             Row {
                 spacing: 6
@@ -78,6 +78,7 @@ Item {
                     title: qsTr("运行维护")
                     subtitle: qsTr("ADB、会话与本地目录")
                     headerIcon: "cpu"
+                    headerIconColor: Theme.accent
                     padding: Theme.space4
                     contentSpacing: 0
 
@@ -150,6 +151,7 @@ Item {
                     title: qsTr("终端发送前缀")
                     subtitle: qsTr("识别命令名和两条发送前缀")
                     headerIcon: "code"
+                    headerIconColor: Theme.violet
                     padding: Theme.space4
                     contentSpacing: 0
 
@@ -315,6 +317,7 @@ Item {
                     title: qsTr("终端安全")
                     subtitle: qsTr("粘贴保护、Tab 补全、输入纠错与关键字高亮")
                     headerIcon: "terminal"
+                    headerIconColor: Theme.warning
                     padding: Theme.space4
                     contentSpacing: 0
 
@@ -423,6 +426,7 @@ Item {
                     title: qsTr("配置迁移")
                     subtitle: qsTr("完整配置备份与恢复")
                     headerIcon: "export"
+                    headerIconColor: Theme.teal
                     padding: Theme.space4
                     contentSpacing: 0
 
@@ -456,6 +460,7 @@ Item {
                     title: qsTr("应用路径")
                     subtitle: qsTr("配置、日志与用户数据目录")
                     headerIcon: "folder-open"
+                    headerIconColor: Theme.info
                     padding: Theme.space4
                     contentSpacing: 0
 
@@ -497,6 +502,7 @@ Item {
                     title: qsTr("软件更新")
                     subtitle: qsTr("检查远端版本清单（需配置 manifest_url）")
                     headerIcon: "download"
+                    headerIconColor: Theme.success
                     padding: Theme.space4
                     contentSpacing: 0
 
@@ -522,6 +528,7 @@ Item {
                     title: qsTr("关于 ADBRUN")
                     subtitle: qsTr("版本与快捷键")
                     headerIcon: "info"
+                    headerIconColor: Theme.rose
                     padding: Theme.space4
                     contentSpacing: Theme.space2
 
