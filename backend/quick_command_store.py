@@ -21,6 +21,11 @@ from terminal_app.quick_commands.constants import (
     HISTORY_COMMAND_MAX_ITEMS,
     PARAM_PLACEHOLDER_RE,
 )
+from terminal_app.quick_commands.defaults import (
+    DEFAULT_QUICK_COMMANDS,
+    DEFAULT_QUICK_COMMAND_GROUPS,
+    QUICK_COMMAND_DEFAULTS_VERSION,
+)
 
 
 def _safe_non_negative_int(value: Any, default: int = 0) -> int:
@@ -507,6 +512,8 @@ class QuickCommandStore(QObject):
         self.quick_command_usage: dict[str, dict[str, Any]] = {}
         self.auto_favorite_ignored_ids: list[str] = []
         self.history_commands: list[dict[str, Any]] = []
+        # 0 = 尚未写入过默认指令；>=1 后即使用户清空指令库也不再回填。
+        self.defaults_version = 0
         # 使用次数只影响自动收藏排序，不需要每执行一条就整份重写配置。
         # 批量 / 循环下发时合并成一次落盘。
         self._usage_save_timer = QTimer(self)
@@ -527,6 +534,25 @@ class QuickCommandStore(QObject):
                 normalized = normalize_quick_command(item)
                 if normalized is not None:
                     commands.append(normalized)
+
+        stored_version = _safe_non_negative_int(payload.get("defaults_version", 0))
+        seeded_now = False
+        if not commands and not raw_groups and stored_version <= 0:
+            # 首次启动（或旧版空配置升级）：写入一组通用 ADB 常用指令。
+            # 只做一次；写 defaults_version 后，用户清空指令库不会被再次回填。
+            for item in DEFAULT_QUICK_COMMANDS:
+                normalized = normalize_quick_command(dict(item))
+                if normalized is not None:
+                    commands.append(normalized)
+            raw_groups = list(DEFAULT_QUICK_COMMAND_GROUPS)
+            if commands:
+                self.defaults_version = QUICK_COMMAND_DEFAULTS_VERSION
+                seeded_now = True
+        elif stored_version <= 0 and (commands or raw_groups):
+            self.defaults_version = QUICK_COMMAND_DEFAULTS_VERSION
+        else:
+            self.defaults_version = stored_version
+
         self.commands = commands
         self.groups = normalize_group_names(raw_groups, commands)
         self.favorite_command_ids = normalize_favorite_ids(
@@ -543,11 +569,14 @@ class QuickCommandStore(QObject):
             if legacy:
                 self.history_commands = legacy
                 save_history_commands(legacy)
+        if seeded_now or stored_version <= 0:
+            self.save()
         self.changed.emit()
 
     def save(self) -> None:
         self._usage_save_timer.stop()
         payload = {
+            "defaults_version": max(1, int(self.defaults_version or QUICK_COMMAND_DEFAULTS_VERSION)),
             "groups": normalize_group_names(self.groups, self.commands),
             "commands": self.commands,
             "favorite_command_ids": normalize_favorite_ids(self.favorite_command_ids, self.commands),
@@ -588,6 +617,7 @@ class QuickCommandStore(QObject):
             ignored_source = payload.get("auto_favorite_ignored_ids", [])
         self.commands = commands
         self.groups = groups
+        self.defaults_version = max(1, int(self.defaults_version or QUICK_COMMAND_DEFAULTS_VERSION))
         self.favorite_command_ids = normalize_favorite_ids(fav_source, commands)
         self.quick_command_usage = normalize_usage(usage_source, commands)
         self.auto_favorite_ignored_ids = normalize_favorite_ids(ignored_source, commands)
