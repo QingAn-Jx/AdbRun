@@ -46,12 +46,12 @@ Item {
             GradientStop {
                 position: 0.0
                 color: Qt.rgba(root.accent.r, root.accent.g, root.accent.b,
-                               Theme.isDark ? 0.14 : 0.085)
+                               Theme.isDark ? 0.11 : 0.07)
             }
             GradientStop {
                 position: 0.55
                 color: Qt.rgba(root.accent.r, root.accent.g, root.accent.b,
-                               Theme.isDark ? 0.035 : 0.02)
+                               Theme.isDark ? 0.028 : 0.015)
             }
             GradientStop { position: 1.0; color: "transparent" }
         }
@@ -74,11 +74,21 @@ Item {
             Layout.preferredHeight: 34
             Layout.alignment: Qt.AlignVCenter
             radius: Theme.shapeSm + 2
-            color: Qt.rgba(root.accent.r, root.accent.g, root.accent.b,
-                           Theme.isDark ? 0.20 : 0.13)
+            gradient: Gradient {
+                GradientStop {
+                    position: 0.0
+                    color: Qt.rgba(root.accent.r, root.accent.g, root.accent.b,
+                                   Theme.isDark ? 0.26 : 0.19)
+                }
+                GradientStop {
+                    position: 1.0
+                    color: Qt.rgba(Theme.primary.r, Theme.primary.g, Theme.primary.b,
+                                   Theme.isDark ? 0.15 : 0.09)
+                }
+            }
             border.width: 1
             border.color: Qt.rgba(root.accent.r, root.accent.g, root.accent.b,
-                                  Theme.isDark ? 0.30 : 0.20)
+                                  Theme.isDark ? 0.34 : 0.22)
 
             AppIcon {
                 anchors.centerIn: parent

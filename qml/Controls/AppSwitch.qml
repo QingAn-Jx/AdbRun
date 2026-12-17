@@ -52,10 +52,23 @@ Item {
                         return Qt.rgba(Theme.onSurfaceColor.r, Theme.onSurfaceColor.g, Theme.onSurfaceColor.b, 0.12)
                     return control.checked ? Theme.primary : Theme.surfaceContainerHighest
                 }
-                border.width: 0
+                border.width: control.checked && control.enabled ? 0 : 1
+                border.color: Theme.isDark ? Theme.cardOutline : Theme.outlineVariant
                 Behavior on color {
                     enabled: Theme.animationEnabled
                     ColorAnimation { duration: Theme.motionShortMs }
+                }
+                // 打开态轨道也带一点缎面高光，和实心按钮材质一致
+                Rectangle {
+                    anchors.fill: parent
+                    radius: parent.radius
+                    visible: control.checked && control.enabled
+                    antialiasing: true
+                    gradient: Gradient {
+                        GradientStop { position: 0.0; color: Theme.sheenLight }
+                        GradientStop { position: 0.45; color: Qt.rgba(1, 1, 1, 0) }
+                        GradientStop { position: 1.0; color: Theme.sheenShade }
+                    }
                 }
             }
 
@@ -78,6 +91,12 @@ Item {
                     enabled: Theme.animationEnabled
                     NumberAnimation { duration: 80 }
                 }
+            }
+
+            SoftShadow {
+                source: thumb
+                level: control.enabled ? 1 : 0
+                compact: true
             }
 
             Rectangle {

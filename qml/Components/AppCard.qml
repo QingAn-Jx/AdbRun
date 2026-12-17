@@ -18,8 +18,8 @@ Item {
     property color headerIconColor: Theme.onSurfaceVariantColor
     property bool showHeaderDivider: false
     property int elevation: Theme.elevCard
-    property int contentSpacing: Theme.space4
-    property int padding: Theme.space5
+    property int contentSpacing: Theme.space3
+    property int padding: Theme.space4
     /** 为兼容 API 保留；色罩已关闭——只用实心底板。 */
     property bool accentWash: false
     property color washAccent: headerIconColor
@@ -66,8 +66,43 @@ Item {
             smooth: true
             // 软底板：浅色纯白；深色略抬起的炭黑，靠 1px 低对比边勾出轮廓
             color: Theme.surfaceContainerLowest
-            border.width: Theme.isDark ? 1 : 0
+            border.width: 1
             border.color: Theme.cardOutline
+
+            // 卡片材质：顶部极淡受光 + 底部轻微收边，纯色板不再像平面贴纸。
+            // 两段分开画，避免中间出现可见的色阶分界线。
+            Rectangle {
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: parent.top
+                height: Math.min(parent.height * 0.42, 72)
+                topLeftRadius: panel.radius
+                topRightRadius: panel.radius
+                antialiasing: true
+                gradient: Gradient {
+                    GradientStop {
+                        position: 0.0
+                        color: Qt.rgba(1, 1, 1, Theme.isDark ? 0.055 : 0.02)
+                    }
+                    GradientStop { position: 1.0; color: Qt.rgba(1, 1, 1, 0) }
+                }
+            }
+            Rectangle {
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                height: Math.min(parent.height * 0.36, 64)
+                bottomLeftRadius: panel.radius
+                bottomRightRadius: panel.radius
+                antialiasing: true
+                gradient: Gradient {
+                    GradientStop { position: 0.0; color: Qt.rgba(0, 0, 0, 0) }
+                    GradientStop {
+                        position: 1.0
+                        color: Qt.rgba(0, 0, 0, Theme.isDark ? 0.07 : 0.018)
+                    }
+                }
+            }
 
             ColumnLayout {
                 id: cardCol

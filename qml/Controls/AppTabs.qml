@@ -607,8 +607,9 @@ Item {
         visible: control.style === "segmented"
         anchors.fill: parent
         radius: Theme.shapeFull
-        color: Theme.surfaceContainerHigh
-        border.width: 0
+        color: Theme.isDark ? Theme.surfaceContainerHigh : Theme.surfaceContainer
+        border.width: 1
+        border.color: Theme.isDark ? Theme.cardOutline : "transparent"
         antialiasing: true
         smooth: true
         clip: true

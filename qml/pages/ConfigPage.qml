@@ -67,7 +67,7 @@ Item {
 
                 ColumnLayout {
                     id: col
-                    width: Math.min(parent.width - 32, 820)
+                    width: Math.min(parent.width - 32, 760)
                     x: Math.max(16, (parent.width - width) / 2)
                     y: 14
                     spacing: Theme.space3

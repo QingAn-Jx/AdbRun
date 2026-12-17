@@ -21,10 +21,10 @@ Item {
     signal clicked()
 
     // 高度由内容决定，说明文字变长时行要长高，不能裁掉
-    implicitHeight: Math.max(64, row.implicitHeight + 24)
+    implicitHeight: Math.max(56, row.implicitHeight + Theme.space4)
     Layout.fillWidth: true
     Layout.preferredHeight: implicitHeight
-    Layout.minimumHeight: 56
+    Layout.minimumHeight: 52
 
     property bool hovered: false
 
@@ -45,8 +45,8 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
-        anchors.topMargin: 12
-        anchors.bottomMargin: 12
+        anchors.topMargin: Theme.space2
+        anchors.bottomMargin: Theme.space2
         spacing: 14
 
         ColumnLayout {
@@ -94,8 +94,14 @@ Item {
         anchors.bottom: parent.bottom
         height: 1
         visible: root.showDivider
-        color: Theme.outlineVariant
-        opacity: 0.5
+        gradient: Gradient {
+            orientation: Gradient.Horizontal
+            GradientStop { position: 0.0; color: "transparent" }
+            GradientStop { position: 0.08; color: Theme.outlineVariant }
+            GradientStop { position: 0.92; color: Theme.outlineVariant }
+            GradientStop { position: 1.0; color: "transparent" }
+        }
+        opacity: Theme.isDark ? 0.70 : 0.85
     }
 
     HoverHandler {

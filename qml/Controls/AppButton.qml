@@ -280,8 +280,8 @@ Item {
                 return Qt.rgba(Theme.outlineVariant.r, Theme.outlineVariant.g,
                                Theme.outlineVariant.b, 0.55)
             if (control.showFocusRing)
-                return Theme.primary
-            return Theme.outline
+                return Theme.accent
+            return Theme.isHovered ? Theme.accent : Theme.outline
         }
     }
 
@@ -374,7 +374,7 @@ Item {
         active: control.showFocusRing && control.enabled
         radius: control._radius
         pad: 5
-        showRing: false
+        showRing: true
     }
 
     Row {

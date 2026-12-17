@@ -18,7 +18,7 @@ Item {
     // 高度跟随内容，不要写死高度，否则多行说明会被裁掉。
     width: parent && parent.width > 0 ? parent.width : implicitWidth
     implicitWidth: 280
-    implicitHeight: Math.max(56, row.implicitHeight + Theme.space4)
+    implicitHeight: Math.max(52, row.implicitHeight + Theme.space3)
     clip: false
     Layout.fillWidth: true
     Layout.preferredHeight: implicitHeight
@@ -41,7 +41,7 @@ Item {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: parent.top
-            anchors.topMargin: Theme.space2
+            anchors.topMargin: Theme.space2 - Theme.space1
             anchors.bottomMargin: Theme.space2
             spacing: Theme.space4
 
@@ -88,9 +88,15 @@ Item {
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             height: 1
-            color: Theme.outlineVariant
-            opacity: 0.55
             visible: root.showDivider
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop { position: 0.0; color: "transparent" }
+                GradientStop { position: 0.08; color: Theme.outlineVariant }
+                GradientStop { position: 0.92; color: Theme.outlineVariant }
+                GradientStop { position: 1.0; color: "transparent" }
+            }
+            opacity: Theme.isDark ? 0.70 : 0.85
         },
         HoverHandler {
             onHoveredChanged: root.isHovered = hovered
