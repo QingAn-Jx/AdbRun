@@ -8,12 +8,10 @@ import "../Components"
  * 工作台标题栏 + 工作区菜单栏。
  *
  * 布局（从左到右）：
- *   面板开关 · 品牌  |  文字菜单栏  |  （弹性空白）  |  操作 · ─□×
+ *   面板开关 · 品牌  |  图标导航  |  （弹性空白）  |  操作 · ─□×
  *
- * 导航读起来像经典桌面菜单条：
- *   纯文字标签，没有图标胶囊；空闲或选中时单项也没有底板/罩色——
- *   只有底部主色下划线，以及字重和墨色变化。
- * 自适应：紧凑时缩短间距；超紧凑仍显示文字（保持菜单感）。
+ * 导航使用紧凑图标与文字组合，选中项显示主题底色，当前工作区一眼可辨。
+ * 自适应：紧凑时收窄间距；超紧凑时折叠品牌字样。
  */
 Item {
     id: root
@@ -46,12 +44,12 @@ Item {
     readonly property int toolH: 28
     readonly property int navFontPx: Theme.fontCaption
 
-    // 纯文字菜单标题——加图标会读成标签页/胶囊，而不是菜单栏。
+    // 工作区入口使用图标与选中底板，让当前页面更容易辨认。
     readonly property var navItems: [
-        { id: "terminal",   label: qsTr("终端") },
-        { id: "appearance", label: qsTr("外观") },
-        { id: "automation", label: qsTr("自动化") },
-        { id: "config",     label: qsTr("设置") }
+        { id: "terminal",   label: qsTr("终端"),   icon: "terminal" },
+        { id: "appearance", label: qsTr("外观"),   icon: "theme" },
+        { id: "automation", label: qsTr("自动化"), icon: "animation" },
+        { id: "config",     label: qsTr("设置"),   icon: "settings" }
     ]
 
     // ── 标题栏底板 ─────────────────────────────────────────────
@@ -172,10 +170,7 @@ Item {
                 visible: !root.ultraCompact
             }
 
-            // ── 工作台菜单栏（文字栏目）────────────────────────────
-            // 经典菜单条：纯文字，空闲透明，没有图标胶囊，
-            // 选中也不加底板。激活 = 墨色字重 + 底部发丝线。
-            // 悬停只给文字染色（单项后面不加圆角罩色）。
+            // ── 工作区导航 ─────────────────────────────────────────
             Row {
                 id: navRow
                 anchors.verticalCenter: parent.verticalCenter
@@ -193,45 +188,45 @@ Item {
                         property bool pressed: navMa.pressed
 
                         height: navRow.height
-                        // 只有水平内边距——没有背景底板
-                        width: Math.max(36, navLabel.implicitWidth + (root.compact ? 14 : 18))
+                        width: Math.max(58, navLabel.implicitWidth + 38 + (root.compact ? 10 : 14))
 
-                        Text {
-                            id: navLabel
-                            anchors.centerIn: parent
-                            anchors.verticalCenterOffset: navCell.selected ? -1 : 0
-                            text: modelData.label
-                            color: {
-                                if (navCell.selected)
-                                    return Theme.onSurfaceColor
-                                if (navCell.pressed)
-                                    return Theme.onSurfaceColor
-                                if (navCell.hovered)
-                                    return Theme.onSurfaceColor
-                                return Theme.onSurfaceVariantColor
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: Theme.shapeXs
+                            color: navCell.selected
+                                   ? Theme.primaryContainer
+                                   : (navCell.hovered ? Theme.itemHover : "transparent")
+                            Behavior on color {
+                                enabled: Theme.animationEnabled
+                                ColorAnimation { duration: Theme.motionShortMs }
                             }
-                            font.pixelSize: root.navFontPx
-                            font.weight: navCell.selected ? Font.DemiBold : Font.Medium
-                            opacity: navCell.pressed ? 0.78 : 1.0
                         }
 
-                        // 底部主色发丝线——唯一的激活标记
-                        Rectangle {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            anchors.bottom: parent.bottom
-                            width: navCell.selected
-                                   ? Math.max(12, Math.min(parent.width - 10, navLabel.implicitWidth))
-                                   : 0
-                            height: 2
-                            radius: 1
-                            color: Theme.accent
-                            visible: navCell.selected
-                            Behavior on width {
-                                enabled: Theme.animationEnabled
-                                NumberAnimation {
-                                    duration: Theme.motionShortMs
-                                    easing.type: Easing.OutCubic
-                                }
+                        Row {
+                            anchors.centerIn: parent
+                            spacing: 6
+
+                            AppIcon {
+                                name: modelData.icon
+                                size: 14
+                                anchors.verticalCenter: parent.verticalCenter
+                                color: navCell.selected
+                                       ? Theme.accent
+                                       : (navCell.hovered
+                                          ? Theme.onSurfaceColor
+                                          : Theme.onSurfaceVariantColor)
+                            }
+
+                            Text {
+                                id: navLabel
+                                text: modelData.label
+                                color: navCell.selected || navCell.hovered || navCell.pressed
+                                       ? Theme.onSurfaceColor
+                                       : Theme.onSurfaceVariantColor
+                                font.pixelSize: root.navFontPx
+                                font.weight: navCell.selected ? Font.DemiBold : Font.Medium
+                                anchors.verticalCenter: parent.verticalCenter
+                                opacity: navCell.pressed ? 0.78 : 1.0
                             }
                         }
 

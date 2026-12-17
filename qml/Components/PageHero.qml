@@ -28,7 +28,7 @@ Item {
         return Theme.accent
     }
 
-    // 工作台页头：一条带品牌色微光的横幅，不是营销大图
+    // 标题区与页面壳共用底色，避免每个页面顶端出现一整块色带。
     implicitHeight: Math.max(60, body.implicitHeight + 22)
     Layout.fillWidth: true
     Layout.preferredHeight: implicitHeight
@@ -43,8 +43,7 @@ Item {
         bottomLeftRadius: 0
         bottomRightRadius: 0
         antialiasing: true
-        // 页头底板用中性表面色，不再被强调色整块染色；颜色只留给图标和操作控件
-        color: Theme.heroSurface
+        color: Theme.isDark ? Theme.surfaceContainer : Theme.surfaceContainerLow
     }
 
     RowLayout {
@@ -64,11 +63,8 @@ Item {
             Layout.preferredHeight: 34
             Layout.alignment: Qt.AlignVCenter
             radius: Theme.shapeSm + 2
-            color: Qt.rgba(root.accent.r, root.accent.g, root.accent.b,
-                           Theme.isDark ? 0.24 : 0.15)
-            border.width: 1
-            border.color: Qt.rgba(root.accent.r, root.accent.g, root.accent.b,
-                                  Theme.isDark ? 0.34 : 0.24)
+            color: Theme.secondaryContainer
+            border.width: 0
 
             AppIcon {
                 anchors.centerIn: parent
@@ -123,6 +119,7 @@ Item {
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         height: 1
-        color: Theme.isDark ? Qt.rgba(1, 1, 1, 0.06) : Qt.rgba(0, 0, 0, 0.05)
+        color: Theme.outlineVariant
+        opacity: 0.55
     }
 }

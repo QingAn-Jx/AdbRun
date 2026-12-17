@@ -37,7 +37,6 @@ Item {
         radius: Theme.shapeMd
         // 终端卡片是唯一的纯白高光面；侧栏低一档，三张卡片才有主次。
         color: Theme.isDark ? Theme.surfaceContainerLowest : Theme.surfaceContainerLow
-        // 卡片边缘靠 SoftShadow 和表面层级（不加粗描边）
         border.width: 0
         visible: true
         clip: true
@@ -348,6 +347,18 @@ Item {
                 }
             }
         }
+    }
+
+    // 与终端和指令库共用根组件外沿描边，避免内容层盖住底板边框。
+    Rectangle {
+        anchors.fill: parent
+        radius: Theme.shapeMd
+        color: "transparent"
+        border.width: 1
+        border.color: Theme.cardOutline
+        antialiasing: true
+        z: 10
+        enabled: false
     }
 
     // ── 顶栏菜单（面板级操作）─────────────────────────

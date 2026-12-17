@@ -267,7 +267,6 @@ Item {
         radius: Theme.shapeMd
         // 与设备栏一致：侧栏比终端卡片低一档，避免三块白板并列。
         color: Theme.isDark ? Theme.surfaceContainerLowest : Theme.surfaceContainerLow
-        // 卡片边缘靠 SoftShadow 和表面层次，不用粗描边
         border.width: 0
         // 保持挂载；关闭时由父级侧栏裁切（visible:false 会闪一下）。
         visible: true
@@ -1194,6 +1193,18 @@ Item {
                 }
             }
         }
+    }
+
+    // 与终端和设备栏共用根组件外沿描边，避免内容层盖住底板边框。
+    Rectangle {
+        anchors.fill: parent
+        radius: Theme.shapeMd
+        color: "transparent"
+        border.width: 1
+        border.color: Theme.cardOutline
+        antialiasing: true
+        z: 10
+        enabled: false
     }
 
     // ── 菜单（放在 ListView 外面）─────────────────────────────────

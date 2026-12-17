@@ -50,10 +50,6 @@ Item {
     readonly property bool isOutlinedDanger: type === "danger-outlined"
     readonly property bool interactive: enabled && !loading
     // 软填充种类按实心算悬停抬升（没有描边可倚靠）
-    readonly property bool isSolid: type === "filled" || type === "tonal"
-                                   || type === "danger" || type === "elevated"
-                                   || type === "danger-outlined" || type === "outlined"
-
     readonly property int _h: {
         if (size === "sm") return Theme.controlHeightSm
         if (size === "lg") return Theme.controlHeightLg
@@ -130,19 +126,14 @@ Item {
 
     readonly property color _baseContainer: {
         if (!enabled) {
-            // 深色：底板略抬起，禁用的主按钮仍有轮廓。
-            if (Theme.isDark)
-                return Theme.surfaceContainerHighest
             return Qt.rgba(Theme.onSurfaceColor.r, Theme.onSurfaceColor.g,
                            Theme.onSurfaceColor.b, 0.12)
         }
         if (type === "tonal")
             return Theme.secondaryContainer
-        // 柔和 danger 色罩——passion8 bg-destructive/10 + text-destructive
+        // 危险次级操作沿用同一中性底板，仅按主题调节危险色强度。
         if (type === "danger-outlined") {
-            if (Theme.isDark)
-                return control._mixOnto(Theme.surfaceContainerHighest, Theme.danger, 0.22)
-            return control._mixOnto(Theme.surfaceContainerLowest, Theme.danger, 0.10)
+            return control._mixOnto(Theme.surfaceContainerLowest, Theme.danger, 0.12)
         }
         // Outlined 是真正的描边次级按钮：中性底板 + 1px outline，和 tonal 拉开
         if (type === "outlined")
@@ -178,13 +169,9 @@ Item {
     readonly property real _stateAmount: {
         if (!control.interactive)
             return 0
-        // 实心底板：浅墨色罩；软底板：略强一点才读得清
-        var press = control.isSolid ? 0.10 : 0.12
-        var hover = control.isSolid ? 0.06 : 0.08
-        if (control.type === "outlined" || control.type === "danger-outlined") {
-            press = 0.08
-            hover = 0.05
-        }
+        // 每种变体沿用同一套悬停和按下反馈，底色决定最终对比度。
+        var press = 0.12
+        var hover = 0.08
         if (control.isPressed)
             return press
         if (control.isHovered)
@@ -213,12 +200,6 @@ Item {
 
     property color contentColor: {
         if (!enabled) {
-            // 深色实心主按钮（开始执行）以前叠 onSurface@12% 底板
-            // + onSurface@38% 墨色——两边都接近炭黑，播放图标
-            // 会消失。禁用底板上保留可读的弱化文字。
-            if (Theme.isDark && (type === "filled" || type === "danger" || type === "tonal"))
-                return Qt.rgba(Theme.onSurfaceColor.r, Theme.onSurfaceColor.g,
-                               Theme.onSurfaceColor.b, 0.62)
             return Qt.rgba(Theme.onSurfaceColor.r, Theme.onSurfaceColor.g,
                            Theme.onSurfaceColor.b, 0.38)
         }
@@ -281,7 +262,7 @@ Item {
                                Theme.outlineVariant.b, 0.55)
             if (control.showFocusRing)
                 return Theme.accent
-            return Theme.isHovered ? Theme.accent : Theme.outline
+            return control.isHovered ? Theme.accent : Theme.outline
         }
     }
 
@@ -292,7 +273,7 @@ Item {
         visible: control.showSheen
                  && (control.type === "filled"
                      || control.type === "danger"
-                     || (control.type === "tonal" && Theme.isDark))
+                     || control.type === "tonal")
         opacity: control.enabled ? (control.isPressed ? 0.55 : 1.0) : 0
         antialiasing: true
         smooth: true

@@ -3,12 +3,7 @@ import QtQuick.Layouts
 import "../Controls"
 
 /**
- * 内容卡片：纸白/深墨底板 + 顶部强调线 + 带色罩的卡片头。
- * 头部用本卡片的强调色调（headerIconColor）做衬托：
- *   - 顶部 3px 实色规矩线
- *   - 头部区域同色浅罩 + 底部 1px 发丝线
- *   - 图标芯片跟随同一色调
- * 这样同一页面里每个组件头部有自己的颜色识别，不会整页只剩一种强调色。
+ * 内容卡片：表面层级负责区分卡片，强调色只用于小面积图标。
  */
 Item {
     id: root
@@ -23,9 +18,6 @@ Item {
     property int elevation: Theme.elevCard
     property int contentSpacing: Theme.space3
     property int padding: Theme.space4
-    /** 为兼容 API 保留。 */
-    property bool accentWash: false
-    property color washAccent: headerIconColor
     /** 安静的悬停反馈（只动阴影）。 */
     property bool hoverFloat: true
     property bool hovered: false
@@ -89,39 +81,6 @@ Item {
                 }
             }
 
-            // 顶部强调线：整张卡片最先看到的识别色
-            Rectangle {
-                visible: root.hasHeader
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.top: parent.top
-                height: 3
-                topLeftRadius: panel.radius
-                topRightRadius: panel.radius
-                bottomLeftRadius: 0
-                bottomRightRadius: 0
-                color: root.headerTone
-                opacity: Theme.isDark ? 0.92 : 0.90
-                z: 0.5
-            }
-
-            // 头部色罩：平色浅染，不渐变，不抢正文
-            Rectangle {
-                visible: root.hasHeader
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.top: parent.top
-                height: root.padding + headerBlock.implicitHeight + root.contentSpacing
-                topLeftRadius: panel.radius
-                topRightRadius: panel.radius
-                bottomLeftRadius: 0
-                bottomRightRadius: 0
-                antialiasing: true
-                color: Qt.rgba(root.headerTone.r, root.headerTone.g, root.headerTone.b,
-                               Theme.isDark ? 0.14 : 0.065)
-                z: 0.2
-            }
-
             // 头部与正文之间的细规则线
             Rectangle {
                 visible: root.hasHeader
@@ -130,8 +89,7 @@ Item {
                 anchors.top: parent.top
                 anchors.topMargin: root.padding + headerBlock.implicitHeight + root.contentSpacing
                 height: 1
-                color: Qt.rgba(root.headerTone.r, root.headerTone.g, root.headerTone.b,
-                               Theme.isDark ? 0.30 : 0.20)
+                color: Theme.outlineVariant
                 z: 0.3
             }
 
@@ -155,18 +113,15 @@ Item {
                         visible: root.title.length > 0
                         spacing: Theme.space3
 
-                        // 图标芯片：与卡片头同色调，加深一档让它像块徽章
+                        // 颜色只落在图标上，卡片标题区保持安静。
                         Rectangle {
                             visible: root.headerIcon.length > 0 || root.headerIconGlyph.length > 0
                             Layout.preferredWidth: 36
                             Layout.preferredHeight: 36
                             Layout.alignment: Qt.AlignVCenter
                             radius: Theme.shapeSm + 2
-                            color: Qt.rgba(root.headerTone.r, root.headerTone.g, root.headerTone.b,
-                                           Theme.isDark ? 0.24 : 0.16)
-                            border.width: 1
-                            border.color: Qt.rgba(root.headerTone.r, root.headerTone.g, root.headerTone.b,
-                                                  Theme.isDark ? 0.38 : 0.30)
+                            color: Theme.secondaryContainer
+                            border.width: 0
                             antialiasing: true
                             AppIcon {
                                 anchors.centerIn: parent
@@ -254,7 +209,7 @@ Item {
                         Layout.preferredHeight: 1
                         Layout.topMargin: Theme.space2
                         visible: root.showHeaderDivider
-                        color: Qt.rgba(root.headerTone.r, root.headerTone.g, root.headerTone.b, 0.18)
+                        color: Theme.outlineVariant
                     }
                 }
 

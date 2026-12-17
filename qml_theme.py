@@ -19,9 +19,6 @@ from PySide6.QtCore import (
 )
 from PySide6.QtGui import QColor, QGuiApplication, QFont
 
-UI_ACCENT_SEED_SETTINGS_KEY = "ui_accent_seed"
-
-
 def _clamp(v: float, lo: float = 0.0, hi: float = 1.0) -> float:
     return max(lo, min(hi, v))
 
@@ -82,21 +79,6 @@ def _install_ui_font(app: QGuiApplication) -> None:
     app.setFont(font)
 
 
-def _normalize_seed(seed: QColor) -> tuple[float, float, float]:
-    """把任意 seed 整理到可生成完整色板的区间（灰、荧光、过暗都能兜住）。"""
-    h, s, v, _ = seed.getHsvF()
-    if s < 0.08:
-        h = 0.60  # 灰 seed 默认落到冷静的钴蓝
-    s = max(s, 0.32)
-    if v < 0.18:
-        v = 0.42
-    elif v > 0.985:
-        v = 0.72
-    if s > 0.92 and 0.35 < v < 0.85:
-        s = 0.82
-    return h, s, v
-
-
 def _best_on_color(bg: QColor, h: float, prefer_light: bool | None = None) -> QColor:
     """给 on-* 文字挑和背景大约 4.5:1 的对比；用柔白 / 柔墨，不用纯黑。"""
     light = _hsv(h, 0.04, 0.99)          # 柔白（产品用墨）
@@ -140,127 +122,80 @@ def _ensure_contrast(fg: QColor, bg: QColor, min_ratio: float = 4.5) -> QColor:
     return _best_on_color(bg, h)
 
 
-def _solid_primary_with_light_label(
-    h: float, s: float, v: float, *, is_dark: bool
-) -> tuple[QColor, QColor]:
-    """实心主按钮配色对：品牌底板 + 浅色 onPrimary。
-
-    浅色主题从 seed 出发，只有白字对比不足时才压暗，避免把蓝色一律压成海军蓝；
-    深色主题把明度收到中等区间，白字站得住，又不会像霓虹一样抢内容。
-    """
-    on_light = _hsv(h, 0.04, 0.99)
-    pure_w = QColor("#FFFFFF")
-
+def _build_scheme(is_dark: bool) -> dict[str, str]:
+    """ADBRUN Signal Room：中性表面层级，明暗主题共用蓝色强调家族。"""
     if is_dark:
-        ps = min(s, 0.90)
-        pv = min(max(v * 0.86, 0.60), 0.82)
-    else:
-        ps = s
-        pv = v
-
-    primary = _hsv(h, ps, pv)
-    target = 4.6
-    for _ in range(40):
-        if _contrast_ratio(on_light, primary) >= target:
-            return primary, on_light
-        if _contrast_ratio(pure_w, primary) >= target:
-            return primary, pure_w
-        hh, ss, vv, _ = primary.getHsvF()
-        if vv > 0.22:
-            vv = _clamp(vv - 0.025)
-        else:
-            ss = _clamp(ss + 0.02)
-        primary = _hsv(hh, ss, vv)
-
-    on = pure_w if _contrast_ratio(pure_w, primary) >= _contrast_ratio(on_light, primary) else on_light
-    return primary, on
-
-
-def _derive_from_seed(seed: QColor, is_dark: bool) -> dict[str, str]:
-    """固定配色方案：Swiss Data Editorial（暖纸 + 墨黑 + 朱红 + 赭金 + 钴蓝）。
-
-    参考 frontend-prompt-design-v2 / swiss-data-editorial：
-      - 暖纸底、纸白卡、近黑墨；层次靠底色差 + 1px 规则线
-      - 朱红只承载核心动作 / 选中 / 焦点，面积小但醒目
-      - 主按钮用墨黑（深色下反转为暖白），危险操作用暗朱红
-      - 蓝 / 赭金 / 绿只做信息类别与状态辅助色
-    """
-    del seed  # 固定设计方向，不再让一个 seed 把整窗染成同一种颜色
-
-    if is_dark:
-        primary = QColor("#3B6AF0")
+        primary = QColor("#477FE0")
         on_primary = QColor("#FFFFFF")
-        primary_container = QColor("#25365F")
-        on_primary_container = QColor("#E9EDF4")
-        on_primary_tint = QColor("#89A7FF")
-        accent = QColor("#7C9BFF")
-        secondary_container = QColor("#202B3E")
-        on_secondary_container = QColor("#D5DDEB")
+        primary_container = QColor("#26364C")
+        on_primary_container = QColor("#E4ECF5")
+        on_primary_tint = QColor("#A4C3F5")
+        accent = QColor("#82ACF3")
+        secondary_container = QColor("#2A3036")
+        on_secondary_container = QColor("#E2E7EB")
 
-        bg = QColor("#0B0E14")
-        surf_low = QColor("#111620")
-        surf_lowest = QColor("#171D29")
-        surf = QColor("#1D2535")
-        surf_high = QColor("#242E40")
-        surf_highest = QColor("#2C384E")
-        surf_toolbar = QColor("#101620")
-        terminal_well = QColor("#0C1017")
-        on_surf = _ensure_contrast(QColor("#E9EDF4"), bg, 10.0)
-        on_var = _ensure_contrast(QColor("#9AA7BB"), bg, 4.5)
-        outline = QColor("#627087")
-        outline_var = QColor("#2A3548")
-        card_outline = QColor("#28354A")
-        hero_surface = QColor("#131B2A")
+        bg = QColor("#111315")
+        surf_low = QColor("#181B1E")
+        surf_lowest = QColor("#202428")
+        surf = QColor("#171A1D")
+        surf_high = QColor("#272C31")
+        surf_highest = QColor("#32383E")
+        surf_toolbar = QColor("#1D2226")
+        terminal_well = QColor("#0D1012")
+        on_surf = _ensure_contrast(QColor("#EEF1F3"), bg, 10.0)
+        on_var = _ensure_contrast(QColor("#A7B0B7"), bg, 4.5)
+        outline = QColor("#737D85")
+        outline_var = QColor("#343A40")
+        card_outline = QColor("#394148")
 
         item_hover = QColor(255, 255, 255, 12)
         item_press = QColor(255, 255, 255, 20)
         item_check = QColor(255, 255, 255, 28)
-        shadow = QColor(0, 0, 0, 100)
+        shadow = QColor(0, 0, 0, 108)
         scrim = QColor(0, 0, 0, 150)
-        danger = QColor("#FF8580")
-        on_danger = QColor("#1A0B0B")
-        success = QColor("#62D39B")
-        warning = QColor("#F0B24A")
-        info = QColor("#72C6F2")
-        window_border = QColor("#243047")
+        danger = QColor("#FF8982")
+        on_danger = QColor("#1B0A08")
+        success = QColor("#70D6A6")
+        warning = QColor("#F2B958")
+        info = QColor("#78C9E8")
+        window_border = QColor("#293036")
         sheen_light = QColor(255, 255, 255, 28)
         sheen_shade = QColor(0, 0, 0, 34)
     else:
-        primary = QColor("#2454E6")
+        primary = QColor("#2D68C4")
         on_primary = QColor("#FFFFFF")
-        primary_container = QColor("#DCE5FB")
-        on_primary_container = QColor("#132A66")
-        on_primary_tint = QColor("#1E43BE")
-        accent = QColor("#2B5BEC")
-        secondary_container = QColor("#DCE5FA")
-        on_secondary_container = QColor("#1C3475")
+        primary_container = QColor("#DFE9F8")
+        on_primary_container = QColor("#1C3C6C")
+        on_primary_tint = QColor("#2458A7")
+        accent = QColor("#245DAE")
+        secondary_container = QColor("#E6EDF7")
+        on_secondary_container = QColor("#263D5E")
 
-        bg = QColor("#EEF0F4")
-        surf_low = QColor("#F7F8FB")
+        bg = QColor("#F1F3EF")
+        surf_low = QColor("#F8F9F6")
         surf_lowest = QColor("#FFFFFF")
-        surf = QColor("#E2E6EE")
-        surf_high = QColor("#D8DEE9")
-        surf_highest = QColor("#CCD5E3")
-        surf_toolbar = QColor("#F2F4F8")
-        terminal_well = QColor("#FCFDFE")
-        on_surf = QColor("#12161E")
-        on_var = _ensure_contrast(QColor("#596375"), bg, 4.5)
-        outline = QColor("#A2ACBC")
-        outline_var = QColor("#D6DCE7")
-        card_outline = QColor("#D9E0EB")
-        hero_surface = QColor("#E3EAF5")
+        surf = QColor("#E7EBE6")
+        surf_high = QColor("#DDE4DD")
+        surf_highest = QColor("#D2DBD3")
+        surf_toolbar = QColor("#F4F6F2")
+        terminal_well = QColor("#FBFCF9")
+        on_surf = QColor("#17211D")
+        on_var = _ensure_contrast(QColor("#53635A"), bg, 4.5)
+        outline = QColor("#9BA99F")
+        outline_var = QColor("#D7DED7")
+        card_outline = QColor("#C9CDD2")
 
         item_hover = QColor(0, 0, 0, 5)
         item_press = QColor(0, 0, 0, 9)
         item_check = QColor(0, 0, 0, 14)
-        shadow = QColor(0, 0, 0, 24)
+        shadow = QColor(19, 38, 29, 24)
         scrim = QColor(0, 0, 0, 64)
-        danger = QColor("#C72B2B")
+        danger = QColor("#B6292D")
         on_danger = QColor("#FFFFFF")
-        success = QColor("#157A4A")
-        warning = QColor("#A15C07")
-        info = QColor("#0B6E99")
-        window_border = QColor("#D2DAE7")
+        success = QColor("#176B48")
+        warning = QColor("#8A570B")
+        info = QColor("#176887")
+        window_border = QColor("#D2DCD3")
         sheen_light = QColor(255, 255, 255, 46)
         sheen_shade = QColor(0, 0, 0, 22)
 
@@ -271,13 +206,13 @@ def _derive_from_seed(seed: QColor, is_dark: bool) -> dict[str, str]:
 
     # 辅助色仅用于卡片图标 / 数据标记，保持角色稳定
     if is_dark:
-        violet = QColor("#B39BFF")
-        teal = QColor("#4FD1C5")
-        rose = QColor("#FB8FAB")
+        violet = QColor("#B8A2FF")
+        teal = QColor("#68D8C0")
+        rose = QColor("#F39AB0")
     else:
-        violet = QColor("#6D4AE0")
-        teal = QColor("#0B7A70")
-        rose = QColor("#BE123C")
+        violet = QColor("#694CC4")
+        teal = QColor("#087F70")
+        rose = QColor("#B4234A")
 
     def n(c: QColor) -> str:
         if c.alpha() < 255:
@@ -308,7 +243,6 @@ def _derive_from_seed(seed: QColor, is_dark: bool) -> dict[str, str]:
         "outline": n(outline),
         "outlineVariant": n(outline_var),
         "cardOutline": n(card_outline),
-        "heroSurface": n(hero_surface),
         "itemHover": n(item_hover),
         "itemPress": n(item_press),
         "itemCheck": n(item_check),
@@ -342,8 +276,7 @@ class Theme(QObject):
     def __init__(self, parent: QObject | None = None) -> None:
         super().__init__(parent)
         self._mode = "system"
-        # 沉稳的青绿色：透气、清新（welcome-dna 清新），不用 MD3 紫 / Fluent 蓝的套话色
-        self._seed = self._load_seed()
+        # 固定品牌色，状态色保持独立的语义。
         self._animation_enabled = True
         self._system_dark = False
         self._scheme: dict[str, str] = {}
@@ -384,7 +317,7 @@ class Theme(QObject):
         return self._system_dark
 
     def _refresh(self) -> None:
-        self._scheme = _derive_from_seed(self._seed, self._resolve_dark())
+        self._scheme = _build_scheme(self._resolve_dark())
         self.changed.emit()
 
     def _c(self, key: str, fallback: str) -> QColor:
@@ -401,9 +334,6 @@ class Theme(QObject):
     def getAnimationEnabled(self) -> bool:
         return self._animation_enabled
 
-    def getSeed(self) -> QColor:
-        return QColor(self._seed)
-
     @Slot(str)
     def setMode(self, mode: str) -> None:
         mode = (mode or "system").lower()
@@ -418,45 +348,6 @@ class Theme(QObject):
         if old_dark != self._resolve_dark():
             self.isDarkChanged.emit()
 
-    @Slot(str)
-    def setSeedHex(self, hex_color: str) -> None:
-        color = QColor(hex_color)
-        if not color.isValid() or self._seed.name() == color.name():
-            return
-        self._seed = color
-        self._persist_seed(color.name())
-        self.changed.emit()  # 种子色显示
-        self._refresh()
-
-    def _load_seed(self) -> QColor:
-        """读取上次保存的强调色；旧配置没有这个键时用默认钴蓝。"""
-        try:
-            from terminal_app.config.app_config import load_app_section
-
-            settings = load_app_section("settings", {})
-            if isinstance(settings, dict):
-                raw = str(settings.get(UI_ACCENT_SEED_SETTINGS_KEY) or "").strip()
-                color = QColor(raw)
-                if color.isValid():
-                    return color
-        except Exception:
-            pass
-        return QColor("#4F46E5")
-
-    def _persist_seed(self, hex_color: str) -> None:
-        try:
-            from terminal_app.config.app_config import load_app_section, save_app_section
-
-            settings = load_app_section("settings", {})
-            if not isinstance(settings, dict):
-                settings = {}
-            if settings.get(UI_ACCENT_SEED_SETTINGS_KEY) == hex_color:
-                return
-            settings[UI_ACCENT_SEED_SETTINGS_KEY] = hex_color
-            save_app_section("settings", settings)
-        except Exception:
-            pass
-
     @Slot(bool)
     def setAnimationEnabled(self, enabled: bool) -> None:
         enabled = bool(enabled)
@@ -467,84 +358,80 @@ class Theme(QObject):
 
     # --- 颜色 ---
     def gPrimary(self) -> QColor:
-        return self._c("primary", "#4F46E5")
+        return self._c("primary", "#2D68C4")
 
     def gAccent(self) -> QColor:
         """图标 / 指示条 / 选中态用的活性强调色。"""
-        return self._c("accent", "#4F46E5")
+        return self._c("accent", "#245DAE")
 
     def gOnPrimaryTint(self) -> QColor:
         """淡色底上的强调文字（按钮 text / outlined、链接）。"""
-        return self._c("onPrimaryTint", "#4455C7")
+        return self._c("onPrimaryTint", "#2458A7")
 
     def gOnPrimary(self) -> QColor:
         return self._c("onPrimary", "#F7FFFE")
 
     def gPrimaryContainer(self) -> QColor:
-        return self._c("primaryContainer", "#D4F5F1")
+        return self._c("primaryContainer", "#DFE9F8")
 
     def gOnPrimaryContainer(self) -> QColor:
-        return self._c("onPrimaryContainer", "#0A3D38")
+        return self._c("onPrimaryContainer", "#1C3C6C")
 
     def gSecondaryContainer(self) -> QColor:
-        return self._c("secondaryContainer", "#E8F7F5")
+        return self._c("secondaryContainer", "#E6EDF7")
 
     def gOnSecondaryContainer(self) -> QColor:
-        return self._c("onSecondaryContainer", "#0F2E2B")
+        return self._c("onSecondaryContainer", "#263D5E")
 
     def gBackground(self) -> QColor:
-        # passion8 浅色 --background #fff
-        return self._c("background", "#E9EDF5")
+        return self._c("background", "#F1F3EF")
 
     def gOnBackground(self) -> QColor:
-        # passion8 --foreground #0a0a0a 的对应墨色
-        return self._c("onBackground", "#0A0A0A")
+        return self._c("onBackground", "#17211D")
 
     def gSurface(self) -> QColor:
-        return self._c("surface", "#E9EDF5")
+        return self._c("surface", "#F1F3EF")
 
     def gOnSurface(self) -> QColor:
-        return self._c("onSurface", "#0A0A0A")
+        return self._c("onSurface", "#17211D")
 
     def gOnSurfaceVariant(self) -> QColor:
-        # passion8 --muted-foreground #606060 的对应灰字
-        return self._c("onSurfaceVariant", "#606060")
+        return self._c("onSurfaceVariant", "#53635A")
 
     def gSurfaceContainerLowest(self) -> QColor:
         return self._c("surfaceContainerLowest", "#FFFFFF")
 
     def gSurfaceContainerLow(self) -> QColor:
-        return self._c("surfaceContainerLow", "#F5F7FB")
+        return self._c("surfaceContainerLow", "#F8F9F6")
 
     def gSurfaceContainer(self) -> QColor:
-        # passion8 --muted #f5f5f5 的对应槽色
-        return self._c("surfaceContainer", "#DFE5EF")
+        return self._c("surfaceContainer", "#E7EBE6")
 
     def gSurfaceContainerHigh(self) -> QColor:
-        return self._c("surfaceContainerHigh", "#D3DBE8")
+        return self._c("surfaceContainerHigh", "#DDE4DD")
 
     def gSurfaceContainerHighest(self) -> QColor:
-        return self._c("surfaceContainerHighest", "#C7D1E1")
+        return self._c("surfaceContainerHighest", "#D2DBD3")
 
     def gTerminalWell(self) -> QColor:
-        return self._c("terminalWell", "#0D1420")
+        return self._c("terminalWell", "#0D1210")
 
     def gSurfaceToolbar(self) -> QColor:
         # 窗格标题条：深色提亮、浅色压暗，与正文形成台阶。
-        return self._c("surfaceToolbar", "#EEF2F8")
+        return self._c("surfaceToolbar", "#F4F6F2")
 
     def gTerminalWellHex(self) -> str:
         return self.gTerminalWell().name(QColor.NameFormat.HexRgb)
 
     def gOutline(self) -> QColor:
-        return self._c("outline", "#94A0B4")
+        return self._c("outline", "#9BA99F")
 
     def gOutlineVariant(self) -> QColor:
-        return self._c("outlineVariant", "#CBD5E3")
+        return self._c("outlineVariant", "#D7DED7")
 
     def gCardOutline(self) -> QColor:
-        """卡片描边：浅色几乎不可见，深色给 1px 低对比高光边。"""
-        return self._c("cardOutline", "#DCE4EF")
+        """1px 面板边界，在浅色与深色画布上都能辨认。"""
+        return self._c("cardOutline", "#C9CDD2")
 
     def gSheenLight(self) -> QColor:
         return self._c("sheenLight", "#36FFFFFF")
@@ -568,49 +455,41 @@ class Theme(QObject):
         return self._c("scrim", "#50000000")
 
     def gWindowBackground(self) -> QColor:
-        return self._c("windowBackground", "#E9EDF5")
+        return self._c("windowBackground", "#F1F3EF")
 
     def gWindowActiveBackground(self) -> QColor:
-        return self._c("windowActiveBackground", "#E9EDF5")
+        return self._c("windowActiveBackground", "#F1F3EF")
 
     def gWindowBorder(self) -> QColor:
         # 不透明的 1px 边板色；窗口和桌面的分隔优先靠 DWM 阴影
         return self._c("windowBorder", "#E0E0E0")
 
     def gDanger(self) -> QColor:
-        # passion8 --destructive 的对应危险色
-        return self._c("danger", "#C81E1E")
+        return self._c("danger", "#B6292D")
 
     def gOnDanger(self) -> QColor:
-        """压在 danger 实心底板上的墨色。深色下 danger 是浅红，必须换深红墨，
-        白色字压浅红只有 2.4:1（MD3 深色 error / onError 也是这个配法）。"""
-        return self._c("onDanger", "#FDF6F5")
+        """danger 实心底板上的文字色，随主题在白字与深墨之间切换。"""
+        return self._c("onDanger", "#FFFFFF")
 
     def gSuccess(self) -> QColor:
-        # passion8 --success 的对应成功色
-        return self._c("success", "#0F7A32")
+        return self._c("success", "#176B48")
 
     def gWarning(self) -> QColor:
-        # passion8 --warning 的对应警告色
-        return self._c("warning", "#A14A07")
+        return self._c("warning", "#8A570B")
 
     def gInfo(self) -> QColor:
-        return self._c("info", "#0369A1")
+        return self._c("info", "#176887")
 
     def gViolet(self) -> QColor:
-        return self._c("violet", "#6D4AE0")
+        return self._c("violet", "#694CC4")
 
     def gTeal(self) -> QColor:
         return self._c("teal", "#0B7A70")
 
     def gRose(self) -> QColor:
-        return self._c("rose", "#C2254D")
+        return self._c("rose", "#B4234A")
 
-    def gHeroSurface(self) -> QColor:
-        """页头中性底板：不随强调色染色，避免整页同一种色。"""
-        return self._c("heroSurface", "#E2E9F5")
-
-    # --- 布局 / 字号 / 动效（常量，形态语言：柔和 MD3） ---
+    # --- 布局 / 字号 / 动效 ---
     def space1(self) -> int:
         return 4
 
@@ -641,7 +520,7 @@ class Theme(QObject):
         return 68
 
     def pageMaxWidth(self) -> int:
-        # passion8 管理页内容比纯表单栏更宽，留出呼吸
+        # 设定工具页内容宽度上限，长行阅读仍保留适当行长。
         return 960
 
     def scrollGutter(self) -> int:
@@ -679,18 +558,18 @@ class Theme(QObject):
         return 11
 
     def shapeXs(self) -> int:
-        # passion8 圆角档：sm 大约 0.3–0.5rem 这一族，给芯片 / 紧凑控件
+        # 用于芯片和紧凑控件。
         return 6
 
     def shapeSm(self) -> int:
         return 8
 
     def shapeMd(self) -> int:
-        # 卡片 / 面板——靠近 passion8 --radius-md（1rem 基准下大约 0.8rem）
+        # 用于卡片和面板。
         return 14
 
     def shapeLg(self) -> int:
-        # 对话框 / 头图底板——passion8 --radius 1rem
+        # 用于对话框和页头底板。
         return 16
 
     def shapeFull(self) -> int:
@@ -734,8 +613,6 @@ class Theme(QObject):
     mode = Property(str, getMode, notify=modeChanged)
     isDark = Property(bool, getIsDark, notify=isDarkChanged)
     animationEnabled = Property(bool, getAnimationEnabled, notify=animationEnabledChanged)
-    seed = Property(QColor, getSeed, notify=changed)
-
     primary = Property(QColor, gPrimary, notify=changed)
     accent = Property(QColor, gAccent, notify=changed)
     onPrimaryColor = Property(QColor, gOnPrimary, notify=changed)
@@ -778,7 +655,6 @@ class Theme(QObject):
     violet = Property(QColor, gViolet, notify=changed)
     teal = Property(QColor, gTeal, notify=changed)
     rose = Property(QColor, gRose, notify=changed)
-    heroSurface = Property(QColor, gHeroSurface, notify=changed)
 
     space1 = Property(int, space1, constant=True)
     space2 = Property(int, space2, constant=True)

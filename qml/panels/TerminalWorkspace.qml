@@ -106,9 +106,7 @@ Item {
         }
     }
 
-    // 三块面板统一用 elevCard 抬起。终端原本高一级（elevRaised）再叠一圈
-    // 品牌描边 + 左缘光轨，结果左缘出现两条平行的青绿竖线，像重影。
-    // 主次改由 shadow 的层级和面板自己的底色台阶表达，不再靠描边。
+    // 阴影负责抬升，面板轮廓统一由内容上层的边框绘制。
     SoftShadow {
         source: plate
         level: Theme.elevCard
@@ -121,7 +119,6 @@ Item {
         radius: Theme.shapeMd
         // 终端卡片：浅色纯白 / 深色抬起的表面
         color: Theme.surfaceContainerLowest
-        // 边缘靠抬升——不要再画一圈重边框
         border.width: 0
         // SoftShadow 已经跟着 plate.radius。这里用轴对齐裁剪
         // 会把卡片底角裁成直角。
@@ -600,6 +597,18 @@ Item {
                 }
             }
         }
+    }
+
+    // 三个工作区面板统一使用同一宽度和同一对齐方式的外轮廓。
+    Rectangle {
+        anchors.fill: parent
+        radius: Theme.shapeMd
+        color: "transparent"
+        border.width: 1
+        border.color: Theme.cardOutline
+        antialiasing: true
+        z: 10
+        enabled: false
     }
 
     // Ctrl+F / F3 挂在 Window（main.qml）上——焦点在嵌套的
