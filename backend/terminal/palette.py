@@ -11,15 +11,16 @@ from __future__ import annotations
 # 键名会被配置持久化，改名会导致旧配置读不到配色，只能加不能改。
 TERMINAL_COLOR_SCHEMES: dict[str, dict[str, str]] = {
     "light": {
+        # 与壳层浅色 token 对齐（terminalWell / onSurface / primary / outlineVariant）。
         "label": "\u6d45\u8272",
-        "background": "#ffffff",
-        "foreground": "#334155",
-        "command": "#0d9488",
-        "border": "#e2e8f0",
-        "selection_background": "#99f6e4",
-        "selection_foreground": "#ffffff",
-        "scrollbar": "#eef2f7",
-        "scrollbar_hover": "#0d9488",
+        "background": "#FCFDFE",
+        "foreground": "#141A21",
+        "command": "#2D68C4",
+        "border": "#D9DFE6",
+        "selection_background": "#DFE9F8",
+        "selection_foreground": "#1C3C6C",
+        "scrollbar": "#E9EDF2",
+        "scrollbar_hover": "#2D68C4",
     },
     "graphite": {
         # 深色默认款：低饱和中性底 + 青色命令色，长时间看输出不刺眼。
@@ -110,7 +111,7 @@ ANSI_BRIGHT_COLORS = (
 # 纯文本行（没有 ANSI 颜色时）按关键字分类上色的背景色。
 # engine.py 会把这些表下发给 QML，所以每套终端主题都必须有同名键。
 PLAIN_LINE_COLORS: dict[str, dict[str, str]] = {
-    "light": {"error": "#fecaca", "warn": "#fde68a", "success": "#bbf7d0", "meta": "#e2e8f0"},
+    "light": {"error": "#F7D7D6", "warn": "#F5E4BD", "success": "#CDE8D8", "meta": "#E9EDF2"},
     "graphite": {"error": "#7f1d1d", "warn": "#78350f", "success": "#134e4a", "meta": "#1f2937"},
     "graphite_pro": {"error": "#7f1d1d", "warn": "#78350f", "success": "#134e4a", "meta": "#1f2937"},
     "workbench": {"error": "#7f1d1d", "warn": "#78350f", "success": "#115e59", "meta": "#2A2C2C"},
