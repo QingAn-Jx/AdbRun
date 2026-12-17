@@ -137,7 +137,7 @@ Item {
                             }
                             SettingRow {
                                 title: qsTr("渐变背景")
-                                description: qsTr("开启后整窗铺一层很淡的冷色环境光，顶栏底栏一起融入；卡片保持纯色")
+                                description: qsTr("整窗铺一层柔和的品牌色环境光，顶栏底栏一起融入；卡片保持纯色，默认开启")
                                 showDivider: false
                                 AppSwitch {
                                     checked: Theme.gradientEnabled
@@ -239,68 +239,6 @@ Item {
                                 text: qsTr("当前 seed：") + (Theme.seed ? Theme.seed.toString() : "—")
                                 color: Theme.onSurfaceVariantColor
                                 font.pixelSize: Theme.fontCaption
-                            }
-                        }
-                    }
-
-                    AppCard {
-                        Layout.fillWidth: true
-                        title: qsTr("控件质感")
-                        subtitle: qsTr("实心 / 柔填充 / 描边 / 文字 / 危险态，悬停与按下都有反馈")
-                        headerIcon: "sliders"
-                        padding: Theme.space4
-                        contentSpacing: Theme.space3
-                        Flow {
-                            Layout.fillWidth: true
-                            spacing: Theme.space2
-                            AppButton {
-                                type: "filled"
-                                text: qsTr("主操作")
-                                icon: "play"
-                            }
-                            AppButton {
-                                type: "tonal"
-                                text: qsTr("柔填充")
-                                icon: "download"
-                            }
-                            AppButton {
-                                type: "outlined"
-                                text: qsTr("描边按钮")
-                                icon: "settings"
-                            }
-                            AppButton {
-                                type: "text"
-                                text: qsTr("文字按钮")
-                            }
-                            AppButton {
-                                type: "danger-outlined"
-                                text: qsTr("删除")
-                                icon: "trash"
-                            }
-                            AppButton {
-                                type: "filled"
-                                text: qsTr("禁用")
-                                enabled: false
-                            }
-                        }
-                        Row {
-                            spacing: Theme.space2
-                            AppButton {
-                                size: "sm"
-                                text: qsTr("小号")
-                            }
-                            AppButton {
-                                size: "md"
-                                text: qsTr("中号")
-                            }
-                            AppButton {
-                                size: "lg"
-                                text: qsTr("大号")
-                            }
-                            AppButton {
-                                type: "outlined"
-                                text: qsTr("进行中")
-                                loading: true
                             }
                         }
                     }

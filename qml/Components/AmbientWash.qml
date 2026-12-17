@@ -21,8 +21,8 @@ Item {
     }
 
     // 工具画布：柔光只做很轻的一层环境光，强度过高会让浅色底发灰。
-    readonly property real _bloom: Theme.isDark ? 0.24 : 0.22
-    readonly property real _bloomB: Theme.isDark ? 0.17 : 0.14
+    readonly property real _bloom: Theme.isDark ? 0.60 : 0.66
+    readonly property real _bloomB: Theme.isDark ? 0.44 : 0.48
 
     LinearGradient {
         anchors.fill: parent

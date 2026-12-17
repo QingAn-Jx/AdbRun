@@ -352,63 +352,53 @@ def _gradient_tokens(
     is_dark: bool,
     n,
 ) -> dict[str, str]:
-    """
-    画布上的环境光：一层近乎中性的浅色斜向雾面 + 两团同族柔光。
+    """画布环境光：近中性的纸感底色 + 品牌色同族的粉彩柔光。
 
-    这是工具类应用的画布，不是海报：渐变只负责"光从左上过来"，不能把
-    整窗压暗，也不能让画布比关闭渐变时的纯色底更沉。
-
-    配色约束：
-      - 明度沿对角线单调下降，且终点亮度≈关闭渐变时的 background：
-        打开渐变只会把左上提亮，右下不额外压深。
-      - 彩度压到 0.04~0.07，色相只做 ±10° 左右的小幅偏移；远看是中性
-        冷灰，近看才有一点品牌青，不会盖过终端和卡片。
-      - 中间色标取两端的 RGB 线性插值：三点共线，46% 处不会浮出折点。
-      - 光斑几乎等同白色，只做柔光；不制造彩色斑点，也不引入补色。
+    渐变只负责把画布从“灰底”变成有空气感的工作台：
+      - 浅色：冷蓝 -> 淡紫的纸面过渡，卡片仍是纯白，前景对比度不受影响
+      - 深色：墨蓝石墨底 + 蓝/靛/青三团低亮度柔光，不出现荧光色块
+      - 色相跟随 seed，切换强调色时整套环境光同步换色
     """
+    h_cool = h
+    h_violet = (h + 0.07) % 1.0
+    h_sky = (h - 0.08) % 1.0
+
     if is_dark:
-        # 单光源：左上微微抬起，右下收回到画布本身的深度。
-        hc = (h + 0.015) % 1.0
-        hw = (h - 0.028) % 1.0
-        orb_a = _hsv(hc, _clamp(s * 0.36), 0.235)
-        orb_b = _hsv(h, _clamp(s * 0.30), 0.205)
-        orb_c = _hsv(hw, _clamp(s * 0.32), 0.220)
-        g_bg0 = _hsv(hc, _clamp(s * 0.32), 0.145)
-        g_bg2 = _hsv(hw, _clamp(s * 0.34), 0.100)
-        g_sf0 = _hsv(h, 0.012, 0.175)
+        orb_a = _hsv(h_cool, min(s * 0.65, 0.55), 0.55)
+        orb_b = _hsv(h_violet, min(s * 0.60, 0.50), 0.46)
+        orb_c = _hsv(h_sky, min(s * 0.55, 0.45), 0.40)
+        g_bg0 = _hsv(h, 0.110, 0.118)
+        g_bg1 = _hsv(h, 0.085, 0.086)
+        g_bg2 = _hsv(h_violet, 0.105, 0.100)
+        g_sf0 = _hsv(h, 0.014, 0.176)
         g_sf1 = g_sf0
         g_nv1 = bg
         g_pr0 = primary
         g_pr1 = primary
         g_pr2 = primary
     else:
-        # 浅色：近白的冷青 → 与纯色画布同亮度的中性浅灰青。
-        # 整体亮度对齐 background（约 L 0.85）：开渐变不会改变整窗明暗，
-        # 只在左上多一层光；页面壳仍能靠 1.04 左右的对比和阴影浮起来。
-        hc = (h + 0.022) % 1.0   # 约 194°：冷青
-        hw = (h - 0.025) % 1.0   # 约 183°：品牌青本身
-        orb_a = _hsv(hc, 0.045, 0.995)
-        orb_b = _hsv(h, 0.035, 0.995)
-        orb_c = _hsv(hw, 0.050, 0.995)
-        g_bg0 = _hsv(hc, 0.055, 0.958)
-        g_bg2 = _hsv(hw, 0.075, 0.938)
+        orb_a = _hsv(h_cool, min(s * 0.50, 0.44), 0.985)
+        orb_b = _hsv(h_violet, min(s * 0.42, 0.36), 0.985)
+        orb_c = _hsv(h_sky, min(s * 0.42, 0.34), 0.995)
+        g_bg0 = _mix(QColor("#FFFFFF"), orb_a, 0.58)
+        g_bg1 = _mix(QColor("#FFFFFF"), _mix(orb_a, orb_c, 0.5), 0.42)
+        g_bg2 = _mix(QColor("#FFFFFF"), orb_b, 0.46)
         g_sf0 = QColor("#FFFFFF")
         g_sf1 = QColor("#FFFFFF")
-        g_nv1 = QColor("#FAFAFA")
+        g_nv1 = _hsv(h, 0.010, 0.985)
         g_pr0 = primary
         g_pr1 = primary
         g_pr2 = primary
 
-    # 与 QML 的 0.46 停点对齐，保证三个色标共线 → 不会出现可见的折点。
-    g_bg1 = _mix(g_bg0, g_bg2, 0.46)
-    g_nv0 = _mix(bg, orb_a, 0.06) if is_dark else QColor("#FFFFFF")
+    g_bg_mid_final = g_bg1
+    g_nv0 = _mix(g_bg0, orb_a, 0.14) if is_dark else _mix(QColor("#FFFFFF"), orb_a, 0.20)
 
     return {
         "gradientOrbA": n(orb_a),
         "gradientOrbB": n(orb_b),
         "gradientOrbC": n(orb_c),
         "gradientBgStart": n(g_bg0),
-        "gradientBgMid": n(g_bg1),
+        "gradientBgMid": n(g_bg_mid_final),
         "gradientBgEnd": n(g_bg2),
         "gradientSurfaceStart": n(g_sf0),
         "gradientSurfaceEnd": n(g_sf1),
@@ -581,7 +571,7 @@ class Theme(QObject):
                 return bool(settings.get(UI_GRADIENT_ENABLED_SETTINGS_KEY))
         except Exception:
             pass
-        return False
+        return True
 
     def _persist_gradient_enabled(self, enabled: bool) -> None:
         try:
